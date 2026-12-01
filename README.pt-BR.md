@@ -12,6 +12,19 @@ O **StitsAgent** oferece memória persistente entre repositórios, preferências
 
 ---
 
+## Prévia Visual
+
+![Dashboard do StitsAgent — Chat IA, Pomodoro, Análise de Contexto e Git Status](docs/images/dashboard-main.png)
+
+<details>
+<summary><strong>Diagrama de Arquitetura Mermaid Interativo (clique para expandir)</strong></summary>
+
+![Dashboard do StitsAgent — Diagrama Mermaid Interativo](docs/images/dashboard-diagram.png)
+
+</details>
+
+---
+
 ## Principais Recursos
 
 - **Servidor MCP de Memória (`stits-mcp`)**: Expõe o recurso `contexto://projeto` e 10 ferramentas para busca de contexto, atualização de memória, leitura de snapshots, status/histórico Git, preferências pessoais e promoção de versão.

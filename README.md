@@ -12,6 +12,19 @@
 
 ---
 
+## Preview
+
+![StitsAgent Dashboard — AI Chat, Pomodoro, Context Stats & Live Git Status](docs/images/dashboard-main.png)
+
+<details>
+<summary><strong>Interactive Mermaid Architecture Diagram (click to expand)</strong></summary>
+
+![StitsAgent Dashboard — Interactive Mermaid Diagram](docs/images/dashboard-diagram.png)
+
+</details>
+
+---
+
 ## Key Features
 
 - **FastMCP Memory Server (`stits-mcp`)**: Exposes the `contexto://projeto` resource and 10 tools for project search, persistent memory updates, situation snapshots, Git status/history, personal preferences, and version bumping.

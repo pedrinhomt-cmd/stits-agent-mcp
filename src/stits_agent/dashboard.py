@@ -130,592 +130,2119 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
         )
 
         page_html = f"""<!DOCTYPE html>
-<html lang="pt-br" data-theme="dark">
+<html lang="pt-BR" data-theme="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>StitsAgent | Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STITS Agent — Painel de Controle</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='%23131217' stroke='%23222224' stroke-width='1.5'/%3E%3Ctext x='8' y='22.5' font-family='Arial Black,sans-serif' font-weight='900' font-size='18' fill='%23ffffff'%3ES%3C/text%3E%3Crect x='21.5' y='18.5' width='4' height='4' fill='%234a8ad6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-mermaid.initialize({{startOnLoad:false,theme:'dark'}});
-window.mermaid=mermaid;
+mermaid.initialize({{ startOnLoad: false, theme: 'base' }});
+window.mermaid = mermaid;
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
 <style>
-:root{{--p:#6366f1;--ph:#4f46e5;--card:rgba(17,24,39,.75);--bg3:rgba(0,0,0,.3);--border:rgba(255,255,255,.07);--text:#f3f4f6;--dim:#6b7280;--acc:#818cf8;--ok:#10b981;--warn:#f59e0b;--err:#f87171;}}
-[data-theme=light]{{--card:rgba(255,255,255,.9);--bg3:rgba(0,0,0,.04);--border:rgba(0,0,0,.08);--text:#0f172a;--dim:#64748b;}}
-*{{box-sizing:border-box;margin:0;padding:0;}}
-body{{font-family:'Outfit',sans-serif;background:var(--bg1,#030712);color:var(--text);min-height:100vh;padding:18px;transition:background .3s,color .3s;}}
-[data-theme=dark] body{{background:radial-gradient(circle at 0% 0%,#1e1b4b,#030712 50%),radial-gradient(circle at 100% 100%,#312e81,#030712 50%);}}
-[data-theme=light] body{{background:#e2e8f0;}}
-.container{{max-width:1500px;margin:0 auto;}}
+/* StitsAgent Control Panel — Data Terminal style (tasteskill + ui-ux-pro-max + Emil Kowalski motion)
+   Desktop 1440px grid arithmetic:
+   rail 56px + canvas 1384px (padding 32px left + 32px right = 1320px content width)
+   main workspace 956px + gutter 24px + right rail 340px = 1320px */
+:root {{
+  color-scheme: dark;
+  --ground: #171719;
+  --surface: #131217;
+  --raised: #212023;
+  --border: #222224;
+  --rule: #1b1a1f;
+  --control: #3a3a3e;
+  --text: #ffffff;
+  --muted: #9a9ca3;
+  --accent: #4a8ad6;
+  --primary: #ffffff;
+  --primary-ink: #111113;
+  --positive: #44a282;
+  --negative: #e5566f;
+  --warning: #d9a441;
+  --chart-1: #4a8ad6;
+  --chart-2: #5a5c63;
+  --pill-positive-bg: #1b2828;
+  --pill-positive-ink: #5fc39c;
+  --pill-negative-bg: #2c1a20;
+  --pill-negative-ink: #e5566f;
+  --pill-warning-bg: #2a2416;
+  --pill-warning-ink: #d9a441;
+  --pill-neutral-bg: #212023;
+  --pill-neutral-ink: #bdbdc0;
 
-header{{position:sticky;top:12px;z-index:1000;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:rgba(17,24,39,.82);padding:14px 24px;border-radius:20px;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.35);transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);}}
-header.scrolled{{background:rgba(15,23,42,.94);border-color:rgba(99,102,241,.4);box-shadow:0 12px 36px rgba(0,0,0,.65),0 0 20px rgba(99,102,241,.18);padding:11px 24px;}}
-[data-theme=light] header{{background:rgba(255,255,255,.88);}}
-[data-theme=light] header.scrolled{{background:rgba(255,255,255,.96);border-color:rgba(99,102,241,.3);box-shadow:0 12px 30px rgba(0,0,0,.15);}}
-.logo{{display:flex;align-items:center;gap:10px;flex-shrink:0;}}
-.logo h1{{font-size:1.4rem;background:linear-gradient(to right,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;}}
-.badge{{background:var(--p);padding:3px 9px;border-radius:8px;font-size:.7rem;font-weight:700;color:#fff;}}
-.hclock{{font-family:'JetBrains Mono';font-size:1rem;color:var(--acc);letter-spacing:2px;flex-shrink:0;}}
-.hcontrols{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}}
-.gbadge,.abadge{{display:none;align-items:center;gap:6px;padding:5px 11px;border-radius:10px;font-size:.78rem;font-weight:600;}}
-.gbadge{{background:rgba(245,158,11,.15);border:1px solid var(--warn);color:var(--warn);}}
-.abadge{{background:rgba(248,113,113,.15);border:1px solid var(--err);color:var(--err);cursor:pointer;animation:blink 2s infinite;}}
-.gbadge.on,.abadge.on{{display:flex;}}
-@keyframes blink{{0%,100%{{opacity:1}}50%{{opacity:.55}}}}
+  --radius-card: 6px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+  --rail-width: 56px;
+  --gap: 20px;
+  --pad: 24px;
+  --card-pad: 18px;
+  --control-height: 34px;
+  --row-height: 42px;
 
-select,input{{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:8px 13px;border-radius:11px;font-family:inherit;font-size:.88rem;transition:all .2s;}}
-select:focus,input:focus{{border-color:var(--p);outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.2);}}
-select option {{ background: #1e293b; color: #f8fafc; }}
-[data-theme=light] select option {{ background: #f8fafc; color: #0f172a; }}
-.btn{{background:var(--p);color:#fff;border:none;padding:8px 16px;border-radius:11px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;font-size:.86rem;white-space:nowrap;}}
-.btn:hover{{background:var(--ph);transform:translateY(-1px);}}
-.btn:active{{transform:translateY(0);}}
-.bsm{{padding:6px 11px;font-size:.78rem;border-radius:9px;}}
-.bico{{background:var(--bg3);border:1px solid var(--border);color:var(--text);width:36px;height:36px;justify-content:center;padding:0;font-size:1rem;}}
-.bico:hover{{background:var(--border);}}
-.bsec{{background:var(--bg3);border:1px solid var(--border);color:var(--text);}}
+  --font: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Archivo", "Public Sans", system-ui, sans-serif;
+  --fs-title: 26px;
+  --fs-section: 16px;
+  --fs-kpi: 20px;
+  --fs-body: 13px;
+  --fs-small: 12px;
 
-.grid{{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start;}}
-@media(max-width:1024px){{.grid{{grid-template-columns:1fr;}}}}
-.card{{background:var(--card);backdrop-filter:blur(18px);padding:22px;border-radius:20px;border:1px solid var(--border);display:flex;flex-direction:column;gap:16px;}}
-.slbl{{font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:8px;}}
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-ui: 180ms;
+}}
 
-.tabs{{display:flex;gap:6px;border-bottom:2px solid var(--border);padding-bottom:8px;flex-wrap:wrap;}}
-.tab{{padding:6px 16px;cursor:pointer;font-weight:600;color:var(--dim);transition:color .3s;border-radius:9px 9px 0 0;font-size:.86rem;}}
-.tab.active{{color:var(--acc);border-bottom:2px solid var(--acc);margin-bottom:-10px;background:var(--bg3);}}
+:root[data-theme="light"] {{
+  color-scheme: light;
+  --ground: #f6f6f7;
+  --surface: #ffffff;
+  --raised: #efefef;
+  --border: #e4e4e7;
+  --rule: #ededef;
+  --control: #c7c9ce;
+  --text: #111113;
+  --muted: #595c64;
+  --accent: #1d5fbf;
+  --primary: #111113;
+  --primary-ink: #ffffff;
+  --positive: #247b50;
+  --negative: #c4242a;
+  --warning: #92400e;
+  --chart-1: #1d5fbf;
+  --chart-2: #b9bcc4;
+  --pill-positive-bg: #dcfae5;
+  --pill-positive-ink: #04250e;
+  --pill-negative-bg: #ffedea;
+  --pill-negative-ink: #831c1e;
+  --pill-warning-bg: #fffbeb;
+  --pill-warning-ink: #92400e;
+  --pill-neutral-bg: #ededef;
+  --pill-neutral-ink: #3a3c42;
+}}
 
-pre{{background:var(--bg3);padding:16px;border-radius:13px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;border:1px solid var(--border);white-space:pre-wrap;color:var(--text);flex:1;min-height:380px;}}
-#mermaid-container{{display:none;background:var(--bg3);border-radius:13px;padding:16px;overflow:hidden;min-height:500px;}}
-#commits-container{{display:none;flex:1;overflow:auto;min-height:380px;}}
-#charts-container{{display:none;flex:1;background:var(--bg3);border-radius:13px;padding:24px;min-height:380px;}}
+*, *::before, *::after {{ box-sizing: border-box; }}
+html {{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }}
+body {{
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}}
+h1, h2, h3, p {{ margin: 0; }}
+button, input, select, textarea {{ font: inherit; color: inherit; }}
+svg {{ display: block; flex: none; }}
+:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }}
+.num {{ font-variant-numeric: tabular-nums; }}
 
-.tgrid{{display:grid;grid-template-columns:1fr 1fr;gap:8px;}}
-.tcard{{background:var(--card);border-radius:12px;padding:11px 8px;text-align:center;border:1px solid var(--border);transition:transform .2s;}}
-.tcard:hover{{transform:translateY(-2px);}}
-.tdisp{{font-size:1.1rem;font-weight:700;font-family:'JetBrains Mono';letter-spacing:1px;}}
-.tses{{color:#60a5fa;}}.tact{{color:#34d399;}}
-.tlbl{{font-size:.6rem;color:var(--dim);margin-top:3px;text-transform:uppercase;letter-spacing:1px;}}
-.tdot{{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:3px;animation:pulse 1.5s infinite;}}
-.dact{{background:#34d399;box-shadow:0 0 6px #34d399;}}.dses{{background:#60a5fa;box-shadow:0 0 6px #60a5fa;animation:none;}}.dpau{{background:var(--warn);box-shadow:0 0 6px var(--warn);animation:none;}}
-@keyframes pulse{{0%,100%{{opacity:1}}50%{{opacity:.3}}}}
+/* SCROLLBARS (INTEGRADAS AO FUNDO DARK/LIGHT) */
+html, body, * {{
+  scrollbar-width: thin;
+  scrollbar-color: var(--control) var(--ground);
+}}
+::-webkit-scrollbar {{
+  width: 8px;
+  height: 8px;
+}}
+::-webkit-scrollbar-track {{
+  background: var(--ground);
+}}
+::-webkit-scrollbar-thumb {{
+  background: var(--control);
+  border-radius: 4px;
+  border: 2px solid var(--ground);
+}}
+::-webkit-scrollbar-thumb:hover {{
+  background: var(--muted);
+}}
+::-webkit-scrollbar-corner {{
+  background: var(--ground);
+}}
+.chat-msgs::-webkit-scrollbar-track,
+.code-view::-webkit-scrollbar-track,
+#commits-container::-webkit-scrollbar-track,
+.chat-msgs::-webkit-scrollbar-corner,
+.code-view::-webkit-scrollbar-corner,
+#commits-container::-webkit-scrollbar-corner {{
+  background: var(--surface);
+}}
+.chat-msgs::-webkit-scrollbar-thumb,
+.code-view::-webkit-scrollbar-thumb,
+#commits-container::-webkit-scrollbar-thumb {{
+  border-color: var(--surface);
+}}
+.chat-msgs, .code-view, #commits-container {{
+  scrollbar-color: var(--control) var(--surface);
+}}
 
-.sgrid{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}}
-.scard{{background:var(--card);border-radius:11px;padding:9px 5px;text-align:center;border:1px solid var(--border);transition:transform .2s;}}
-.scard:hover{{transform:translateY(-2px);}}
-.sval{{font-size:1.35rem;font-weight:700;font-family:'JetBrains Mono';}}.slb{{font-size:.58rem;color:var(--dim);margin-top:3px;text-transform:uppercase;letter-spacing:1px;}}
-.cb{{color:#60a5fa;}}.cg{{color:#34d399;}}.cv{{color:#c084fc;}}.cy{{color:#fbbf24;}}
+/* SHELL: 56px ICON RAIL + FLUID CANVAS */
+.app {{
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  min-height: 100svh;
+}}
 
-.pdisp{{text-align:center;padding:8px 0;}}
-.ptime{{font-size:2.4rem;font-weight:700;font-family:'JetBrains Mono';letter-spacing:3px;}}
-.pf{{color:var(--err);}}.pp{{color:var(--ok);}}.pi{{color:var(--dim);}}
-.pbtns{{display:flex;gap:8px;justify-content:center;margin-top:8px;}}
-.pgbar{{width:100%;height:4px;background:var(--border);border-radius:4px;margin-top:8px;overflow:hidden;}}
-.pgfill{{height:100%;background:var(--err);border-radius:4px;transition:width 1s linear;width:0%;}}
+.rail {{
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  background: var(--ground);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 6px;
+  z-index: 50;
+}}
+.rail-brand {{
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  padding-top: 6px;
+  color: var(--text);
+  margin-bottom: 12px;
+  text-decoration: none;
+  transition: border-color var(--t-fast) var(--ease-out);
+}}
+.rail-brand:hover {{ border-color: var(--control); }}
+.rail-mark-s {{
+  font-family: var(--font-brand);
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}}
+.rail-mark-dot {{
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  display: inline-block;
+  flex: none;
+}}
+.rail-group {{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}}
+.rail-divider {{
+  width: 20px;
+  height: 1px;
+  background: var(--border);
+  margin: 10px 0;
+}}
+.rail-bottom {{
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}}
+.rail-btn {{
+  position: relative;
+  width: 100%;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}}
+.rail-btn:hover {{ color: var(--text); background: var(--raised); }}
+.rail-btn[aria-current="page"] {{ color: var(--text); }}
+.rail-btn[aria-current="page"]::after {{
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--accent);
+}}
+.rail-lbl {{ display: none; font-size: 11px; line-height: 1; }}
 
-.clist{{display:flex;flex-direction:column;gap:9px;padding:4px;}}
-.citem{{display:flex;gap:9px;align-items:flex-start;font-size:.78rem;}}
-.cdot{{width:9px;height:9px;background:var(--p);border-radius:50%;flex-shrink:0;margin-top:3px;box-shadow:0 0 5px var(--p);}}
-.cmsg{{color:var(--text);font-weight:500;line-height:1.3;}}
-.chash{{color:var(--dim);font-family:'JetBrains Mono';font-size:.68rem;}}
+/* CANVAS */
+.canvas {{
+  min-width: 0;
+  padding: 16px var(--pad) var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}}
 
-body.fmode header{{border-color:rgba(248,113,113,.4);box-shadow:0 0 30px rgba(248,113,113,.12);}}
-.foverlay{{display:none;position:fixed;bottom:18px;right:18px;background:rgba(248,113,113,.15);border:1px solid var(--err);border-radius:14px;padding:10px 18px;color:var(--err);font-weight:700;backdrop-filter:blur(10px);z-index:999;font-family:'JetBrains Mono';}}
+/* TOP UTILITY BAR (SCOPE + SEARCH + CLOCK) */
+.topbar {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}}
+.scope-left {{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}}
+.brand-wordmark {{
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1;
+}}
+.brand-stits {{
+  font-family: var(--font-brand);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}}
+.brand-dot {{
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  display: inline-block;
+  margin: 0 5px 0 2px;
+  flex: none;
+}}
+.brand-agent {{
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}}
+.scope-sep {{ color: var(--muted); }}
+.proj-select {{
+  height: var(--control-height);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: 0 28px 0 10px;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out);
+}}
+.proj-select:hover {{ border-color: var(--muted); }}
+.proj-select option {{ background: var(--surface); color: var(--text); }}
 
-::-webkit-scrollbar{{width:6px;}}::-webkit-scrollbar-thumb{{background:var(--border);border-radius:6px;}}
-.spin{{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-radius:50%;border-top-color:#fff;animation:sp 1s linear infinite;display:none;}}
-@keyframes sp{{to{{transform:rotate(360deg);}}}}
+.topbar-right {{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}}
+.search-wrap {{
+  position: relative;
+  display: flex;
+  align-items: center;
+}}
+.search-icon {{
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}}
+.search-input {{
+  height: var(--control-height);
+  width: 260px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: 0 56px 0 32px;
+  font-size: var(--fs-body);
+  transition: border-color var(--t-fast) var(--ease-out);
+}}
+.search-input::placeholder {{ color: var(--muted); }}
+.search-input:focus {{ border-color: var(--accent); outline: none; }}
+.search-kbd {{
+  position: absolute;
+  right: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background: var(--ground);
+  border-radius: 4px;
+  padding: 1px 5px;
+  pointer-events: none;
+}}
+.clock {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+  padding-left: 6px;
+}}
 
-#toast-container {{ position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 9999; }}
-.toast {{ background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px 20px; border-radius: 12px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 10px; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: 0.88rem; }}
-.toast.show {{ transform: translateX(0); }}
-.toast.success {{ border-left: 4px solid var(--ok); }}
-.toast.error {{ border-left: 4px solid var(--err); }}
-.toast.info {{ border-left: 4px solid var(--p); }}
+/* TITLE ROW */
+.title-row {{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}}
+.title-main {{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}}
+.title-line {{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}}
+.title-line h1 {{
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}}
+.finding {{
+  font-size: var(--fs-body);
+  color: var(--muted);
+}}
+.title-actions {{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}}
 
-.modal-overlay {{ display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 10000; justify-content: center; align-items: center; }}
-.modal {{ background: var(--card); border: 1px solid var(--border); padding: 24px; border-radius: 16px; width: 440px; max-width: 90vw; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }}
-.modal-header {{ display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1.2rem; }}
-.close-modal {{ cursor: pointer; color: var(--dim); transition: 0.2s; }}
-.close-modal:hover {{ color: var(--err); }}
-#prefs-textarea {{ width: 100%; height: 220px; background: var(--bg3); color: var(--text); border: 1px solid var(--border); padding: 14px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; resize: none; outline: none; }}
-#prefs-textarea:focus {{ border-color: var(--p); }}
+/* BUTTONS */
+.btn {{
+  height: var(--control-height);
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
+}}
+.btn:hover {{ background: var(--raised); border-color: var(--muted); }}
+.btn:active {{ opacity: 0.85; }}
+.btn:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+.btn-primary {{
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-color: var(--primary);
+}}
+.btn-primary:hover {{
+  background: var(--primary);
+  border-color: var(--primary);
+  opacity: 0.88;
+}}
+.btn-icon {{
+  width: var(--control-height);
+  padding: 0;
+}}
+.text-action {{
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+}}
+.text-action:hover {{ text-decoration: underline; text-underline-offset: 3px; }}
 
-#chat-container {{ display:none; flex:1; background:var(--bg3); border-radius:13px; overflow:hidden; min-height:380px; flex-direction:column; border:1px solid var(--border); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }}
-.chat-msgs {{ flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }}
-.msg {{ padding:14px 18px; border-radius:16px; max-width:85%; font-size:0.92rem; line-height:1.6; word-wrap:break-word; letter-spacing: 0.2px; }}
-.msg.user {{ background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color:#ffffff; align-self:flex-end; border-bottom-right-radius:4px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2); }}
-.msg.ai {{ background: rgba(30, 41, 59, 0.7); border:1px solid rgba(255,255,255,0.08); color:#e2e8f0; align-self:flex-start; border-bottom-left-radius:4px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }}
-[data-theme=light] .msg.ai {{ background: #ffffff; color: #0f172a; border-color: rgba(0,0,0,0.08); }}
-.chat-input-area {{ display:flex; gap:10px; padding:16px; background:var(--card); border-top:1px solid var(--border); }}
-#chat-input {{ flex:1; background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:12px 18px; border-radius:24px; outline:none; font-family:inherit; font-size: 0.95rem; transition: all 0.3s ease; }}
-#chat-input:focus {{ border-color:var(--p); background:rgba(0,0,0,0.3); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }}
+/* STATUS PILLS */
+.pill {{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+  white-space: nowrap;
+  flex: none;
+}}
+.pill.pos {{ background: var(--pill-positive-bg); color: var(--pill-positive-ink); }}
+.pill.warn {{ background: var(--pill-warning-bg); color: var(--pill-warning-ink); }}
+.pill.neg {{ background: var(--pill-negative-bg); color: var(--pill-negative-ink); }}
+.pill-btn {{ border: 0; cursor: pointer; }}
+.pill-btn:hover {{ opacity: 0.88; }}
+
+/* DIVIDED TELEMETRY KPI STRIP */
+.kpis {{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}}
+.kpi {{
+  padding: 16px var(--card-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}}
+.kpi + .kpi {{ border-left: 1px solid var(--border); }}
+.kpi-label {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+  font-weight: 400;
+}}
+.kpi-value {{
+  font-size: var(--fs-kpi);
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}}
+.kpi-value small {{
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 3px;
+}}
+.kpi-meta {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}}
+.kpi-meta.pos {{ color: var(--positive); }}
+.kpi-meta.warn {{ color: var(--warning); }}
+
+/* STITSAGENT SIGNATURE: CONTEXT COMPOSITION BAR */
+.comp-track {{
+  display: flex;
+  width: 100%;
+  height: 3px;
+  background: var(--rule);
+  margin-top: 4px;
+  gap: 2px;
+  overflow: hidden;
+}}
+.comp-seg-l {{ background: var(--accent); height: 100%; }}
+.comp-seg-n {{ background: var(--muted); height: 100%; }}
+.comp-seg-e {{ background: var(--control); height: 100%; }}
+
+/* MAIN WORKSPACE GRID */
+.workspace-grid {{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--gap);
+  align-items: stretch;
+}}
+
+.panel {{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}}
+.panel-head {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}}
+.panel-head h2 {{
+  font-size: var(--fs-section);
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+}}
+.panel-meta {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+}}
+
+/* PRIMARY PANEL & UNDERLINE TABS (DATA-TERMINAL 1PX ACCENT MOVE) */
+.main-panel {{
+  padding: 0;
+  overflow: hidden;
+}}
+.tabs-bar {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--card-pad);
+  border-bottom: 1px solid var(--border);
+  min-height: 44px;
+}}
+.tabs {{
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}}
+.tabs::-webkit-scrollbar {{ display: none; }}
+.tab {{
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 12px 0;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--t-fast) var(--ease-out);
+}}
+.tab:hover {{ color: var(--text); }}
+.tab[aria-selected="true"] {{ color: var(--text); }}
+.tab[aria-selected="true"]::after {{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--accent);
+}}
+.view-area {{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+}}
+
+/* CHAT VIEW */
+#chat-container {{
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 420px;
+}}
+.chat-msgs {{
+  flex: 1;
+  padding: var(--card-pad);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 440px;
+}}
+.starter-block {{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}}
+.starter-label {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+}}
+.starter-grid {{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}}
+.starter-btn {{
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--ground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}}
+.starter-btn:hover {{ border-color: var(--control); background: var(--raised); }}
+.starter-title {{ font-size: var(--fs-body); font-weight: 500; color: var(--text); }}
+.starter-sub {{ font-size: var(--fs-small); color: var(--muted); line-height: 1.4; }}
+.context-preview {{
+  margin-top: 4px;
+  padding: 12px 14px;
+  background: var(--ground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}}
+.context-preview-head {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}}
+.context-preview-rows {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  font-size: var(--fs-small);
+}}
+.ctx-row {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+}}
+.ctx-row-name {{
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}}
+.ctx-row-val {{ color: var(--muted); white-space: nowrap; }}
+.msg {{
+  max-width: 82%;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  font-size: 14px;
+  line-height: 1.55;
+  word-wrap: break-word;
+}}
+.msg-role {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-weight: 500;
+}}
+.msg.ai {{
+  align-self: flex-start;
+  background: var(--ground);
+  border: 1px solid var(--border);
+  color: var(--text);
+}}
+.msg.user {{
+  align-self: flex-end;
+  background: var(--raised);
+  border: 1px solid var(--control);
+  color: var(--text);
+}}
+.msg.err {{
+  border-color: var(--negative);
+  color: var(--negative);
+}}
+.chat-composer {{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--card-pad);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: auto;
+}}
+.chat-input {{
+  flex: 1;
+  height: 38px;
+  background: var(--ground);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: 0 12px;
+  color: var(--text);
+  font-size: 14px;
+  transition: border-color var(--t-fast) var(--ease-out);
+}}
+.chat-input::placeholder {{ color: var(--muted); }}
+.chat-input:focus {{ border-color: var(--accent); outline: none; }}
+
+/* TEXT / RESUMO VIEW */
+#text-container {{
+  display: none;
+  flex: 1;
+  flex-direction: column;
+}}
+.search-banner {{
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px var(--card-pad);
+  border-bottom: 1px solid var(--border);
+  background: var(--ground);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}}
+.search-banner.on {{ display: flex; }}
+.code-view {{
+  margin: 0;
+  padding: var(--card-pad);
+  background: var(--surface);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore */
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+  flex: 1;
+  max-height: 520px;
+}}
+
+/* MERMAID DIAGRAM VIEW */
+#mermaid-container {{
+  display: none;
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  background: var(--ground);
+  overflow: hidden;
+}}
+#mermaid-content {{
+  width: 100%;
+  height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}}
+.diag-controls {{
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+}}
+.diag-btn {{
+  height: 30px;
+  min-width: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}}
+.diag-btn:hover {{ background: var(--raised); }}
+
+/* GIT COMMITS TABLE VIEW */
+#commits-container {{
+  display: none;
+  flex: 1;
+  overflow: auto;
+  max-height: 520px;
+}}
+.commits-table {{
+  width: 100%;
+  border-collapse: collapse;
+}}
+.commits-table th {{
+  height: 36px;
+  padding: 0 var(--card-pad);
+  text-align: left;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}}
+.commits-table td {{
+  padding: 11px var(--card-pad);
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+  font-size: var(--fs-body);
+}}
+.commits-table tbody tr:last-child td {{ border-bottom: 0; }}
+.commits-table th.r, .commits-table td.r {{ text-align: right; white-space: nowrap; color: var(--muted); }}
+.commit-sha {{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore */
+  font-size: var(--fs-small);
+  color: var(--accent);
+  white-space: nowrap;
+}}
+
+/* CHARTS VIEW (CUSTOM CLEAN SVG) */
+#charts-container {{
+  display: none;
+  flex: 1;
+  padding: var(--card-pad);
+  flex-direction: column;
+  gap: 16px;
+}}
+.chart-head {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}}
+.chart-legend {{
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}}
+.legend-item {{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}}
+.legend-swatch {{
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}}
+.chart-stage {{
+  width: 100%;
+  min-height: 260px;
+}}
+.chart-empty {{
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}}
+
+/* RIGHT SIDE RAIL */
+.side-column {{
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}}
+.panel.focus-active {{ border-color: var(--accent); }}
+
+/* POMODORO */
+.pomo-readout {{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}}
+.pomo-time {{
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}}
+.pomo-time.active {{ color: var(--accent); }}
+.pomo-time.done {{ color: var(--positive); }}
+.pg-track {{
+  width: 100%;
+  height: 4px;
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}}
+.pg-fill {{
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 300ms linear;
+}}
+.pomo-actions {{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}}
+
+/* GIT WORKING TREE PANEL */
+.path-line {{
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 10px;
+}}
+.git-pre {{
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore */
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text);
+  min-height: 76px;
+  max-height: 112px;
+  overflow: auto;
+  white-space: pre;
+}}
+
+/* AGENT STATUS PANEL */
+.agent-panel {{
+  flex: 1;
+}}
+.kv-list {{
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}}
+.kv-row {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  font-size: var(--fs-small);
+}}
+.kv-row + .kv-row {{ border-top: 1px solid var(--rule); }}
+.kv-k {{ color: var(--muted); }}
+.kv-v {{ color: var(--text); text-align: right; }}
+.agent-foot {{ margin-top: auto; }}
+
+/* SPINNER */
+.spin {{
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: none;
+  animation: stits-spin 650ms linear infinite;
+}}
+.spin.on {{ display: inline-block; }}
+@keyframes stits-spin {{ to {{ transform: rotate(360deg); }} }}
+
+/* TOASTS */
+#toast-container {{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 900;
+}}
+.toast {{
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-card);
+  padding: 10px 14px;
+  font-size: var(--fs-body);
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--t-ui) var(--ease-out), transform var(--t-ui) var(--ease-out);
+}}
+.toast.show {{ opacity: 1; transform: translateY(0); }}
+.toast.success {{ border-left-color: var(--positive); }}
+.toast.error {{ border-left-color: var(--negative); }}
+
+/* MODAL PREFERENCES */
+.modal-overlay {{
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}}
+.modal-overlay.open {{ display: flex; }}
+.modal {{
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  width: 460px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}}
+.modal-head {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}}
+.modal-head h2 {{ font-size: var(--fs-section); font-weight: 600; }}
+.field-label {{
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 6px;
+}}
+#prefs-textarea {{
+  width: 100%;
+  height: 220px;
+  background: var(--ground);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore */
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+}}
+#prefs-textarea:focus {{ border-color: var(--accent); outline: none; }}
+.modal-actions {{
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}}
+
+/* MOBILE UTILITIES ROW (HIDDEN ON DESKTOP) */
+.mobile-utils {{ display: none; gap: 6px; }}
+
+/* TABLET & PHONE BREAKPOINTS */
+@media (max-width: 1100px) {{
+  .workspace-grid {{ grid-template-columns: 1fr; }}
+  .kpis {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .kpi:nth-child(3) {{ border-left: 0; border-top: 1px solid var(--border); }}
+  .kpi:nth-child(4) {{ border-top: 1px solid var(--border); }}
+}}
+
+@media (max-width: 768px) {{
+  .app {{ grid-template-columns: 1fr; }}
+  .rail {{
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0 8px;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+  }}
+  .rail-brand, .rail-divider, .rail-bottom {{ display: none; }}
+  .rail-group {{
+    flex-direction: row;
+    justify-content: space-around;
+    height: 100%;
+    gap: 0;
+  }}
+  .rail-btn {{
+    min-width: 48px;
+    height: 100%;
+    gap: 4px;
+  }}
+  .rail-btn[aria-current="page"]::after {{
+    right: 12px;
+    left: 12px;
+    top: -1px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }}
+  .rail-lbl {{ display: block; }}
+  .mobile-utils {{ display: inline-flex; align-items: center; }}
+  .canvas {{ padding: 14px 16px 76px; gap: 16px; }}
+  .topbar {{ gap: 10px; padding-bottom: 12px; }}
+  .scope-left {{ width: 100%; justify-content: space-between; }}
+  .proj-select {{ flex: 1; min-width: 0; }}
+  .topbar-right {{ width: 100%; flex-wrap: nowrap; }}
+  .search-wrap {{ flex: 1; min-width: 0; }}
+  .search-input {{ width: 100%; }}
+  .search-kbd, .clock, #view-label {{ display: none; }}
+  .title-line h1 {{ font-size: 22px; }}
+  .btn, .proj-select, .search-input, .chat-input {{ min-height: 44px; font-size: 16px; }}
+  .btn-icon {{ width: 44px; }}
+  .view-area, #chat-container {{ min-height: 360px; }}
+  .starter-grid {{ grid-template-columns: 1fr; }}
+  .context-preview-rows {{ grid-template-columns: 1fr; }}
+  .tabs {{ gap: 16px; }}
+  #toast-container {{ bottom: 72px; right: 16px; left: 16px; }}
+  .toast {{ max-width: none; }}
+}}
+
+@media (prefers-reduced-motion: reduce) {{
+  *, *::before, *::after {{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }}
+}}
 </style>
 </head>
 <body>
-<div class="container">
-<header>
-  <div class="logo"><h1>StitsAgent</h1><span class="badge">OSS</span></div>
-  <div id="hclock" class="hclock">--:--:--</div>
-  <div id="gbadge" class="gbadge"><span>⚡</span><span id="gbadge-txt">0 alterações</span></div>
-  <div id="abadge" class="abadge" onclick="rodarCrawler()" title="Clique para sincronizar"><span>⚠️</span><span id="abadge-txt">Contexto desatualizado</span></div>
-  <div class="hcontrols">
-    <input type="text" id="search-input" placeholder="Buscar… (Ctrl+B)" onkeyup="if(event.key==='Enter')buscarConteudo()">
-    <button class="btn bsm" onclick="buscarConteudo()">🔍</button>
-    <div style="width:1px;height:26px;background:var(--border);"></div>
-    <select id="proj-sel" onchange="carregarProjeto(this.value)">{opcoes}</select>
-    <button class="btn bsm" id="btn-craw" onclick="rodarCrawler()" title="Ctrl+S"><span class="spin" id="spin-craw"></span>🚀 Sincronizar</button>
-    <button class="btn bico" id="btn-theme" onclick="toggleTheme()" title="Ctrl+T">🌙</button>
-    <button class="btn bico" onclick="salvarSessao()" title="Salvar relatório do dia">💾</button>
-    <button class="btn bico" onclick="window.open('/landing', '_blank')" title="Abrir Landing Page">🌐</button>
-    <button class="btn bico" onclick="abrirPreferencias()" title="Preferências da IA">⚙️</button>
-  </div>
-</header>
+<div class="app">
+  <!-- ICON RAIL (56px desktop / bottom bar phone) -->
+  <nav class="rail" aria-label="Navegação principal">
+    <a class="rail-brand" href="/" aria-label="STITS Agent Início" title="STITS Agent">
+      <span class="rail-mark-s" aria-hidden="true">S</span><span class="rail-mark-dot" aria-hidden="true"></span>
+    </a>
 
-<div class="grid">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div class="tabs">
-        <div class="tab active" id="tab-chat"  onclick="switchView('chat')">💬 StitsAgent</div>
-        <div class="tab"        id="tab-text"  onclick="switchView('text')">Texto</div>
-        <div class="tab"        id="tab-diag"  onclick="switchView('diag')">Diagrama</div>
-        <div class="tab"        id="tab-git"   onclick="switchView('commits')">Histórico Git</div>
-        <div class="tab"        id="tab-chart" onclick="switchView('chart')">📈 Gráficos</div>
-      </div>
-      <span id="view-label" style="font-size:.78rem;color:var(--dim);"></span>
-    </div>
-    <pre id="resumo-content" style="display:none;">Carregando...</pre>
-    <div id="mermaid-container"><div id="mermaid-content"></div></div>
-    <div id="commits-container"><div class="clist" id="clist"><p style="color:var(--dim);text-align:center;padding:28px;">Carregando...</p></div></div>
-    <div id="charts-container"><canvas id="prodChart"></canvas></div>
-    <div id="chat-container" style="display:flex;">
-      <div class="chat-msgs" id="chat-msgs">
-        <div class="msg ai">Olá! Eu sou o <b>StitsAgent</b>. Conectado à sua API do Gemini com o contexto do projeto selecionado. Como posso ajudar hoje?</div>
-      </div>
-      <div class="chat-input-area">
-        <input type="text" id="chat-input" placeholder="Pergunte algo sobre o projeto (ex: como funciona o módulo X?)" onkeyup="if(event.key==='Enter')enviarChat()">
-        <button class="btn" onclick="enviarChat()">Enviar</button>
-      </div>
-    </div>
-  </div>
-
-  <div style="display:flex;flex-direction:column;gap:14px;">
-    <div class="card" style="padding:18px;">
-      <div class="slbl">🍅 MODO FOCO — POMODORO</div>
-      <div class="pdisp">
-        <div class="ptime pi" id="ptime">25:00</div>
-        <div style="font-size:.72rem;color:var(--dim);margin-top:4px;" id="plbl">Pronto para começar</div>
-        <div class="pgbar"><div class="pgfill" id="pfill"></div></div>
-      </div>
-      <div class="pbtns">
-        <button class="btn bsm" id="pstart" onclick="pomoCtrl('start')">▶ Iniciar</button>
-        <button class="btn bsm bsec" onclick="pomoCtrl('reset')">↺ Reset</button>
-      </div>
+    <div class="rail-group">
+      <button type="button" class="rail-btn" id="nav-chat" aria-current="page" aria-label="Assistente" title="Assistente" onclick="switchView('chat')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="rail-lbl">Chat</span>
+      </button>
+      <button type="button" class="rail-btn" id="nav-text" aria-label="Resumo do projeto" title="Resumo" onclick="switchView('text')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span class="rail-lbl">Resumo</span>
+      </button>
+      <button type="button" class="rail-btn" id="nav-diag" aria-label="Diagrama de pastas" title="Diagrama" onclick="switchView('diag')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6M12 6v12h3"/></svg>
+        <span class="rail-lbl">Mapa</span>
+      </button>
+      <button type="button" class="rail-btn" id="nav-git" aria-label="Histórico Git" title="Histórico Git" onclick="switchView('commits')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>
+        <span class="rail-lbl">Git</span>
+      </button>
+      <button type="button" class="rail-btn" id="nav-chart" aria-label="Produtividade" title="Produtividade" onclick="switchView('chart')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="rail-lbl">Horas</span>
+      </button>
     </div>
 
-    <div class="card" style="padding:18px;">
-      <div class="slbl">⏱️ CONTADORES DE TRABALHO</div>
-      <div class="tgrid">
-        <div class="tcard">
-          <div class="tdisp tses"><span class="tdot dses"></span><span id="timer-sessao">00:00:00</span></div>
-          <div class="tlbl">Sessão Aberta</div>
+    <div class="rail-divider" role="separator"></div>
+
+    <div class="rail-bottom">
+      <button type="button" class="rail-btn" onclick="salvarSessao()" aria-label="Salvar sessão do dia" title="Salvar sessão">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      </button>
+      <button type="button" class="rail-btn" onclick="abrirPreferencias()" aria-label="Preferências do agente" title="Preferências">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button type="button" class="rail-btn" id="btn-theme" onclick="toggleTheme()" aria-label="Alternar tema claro ou escuro" title="Alternar tema (Ctrl+T)">
+        <svg id="theme-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button type="button" class="rail-btn" onclick="window.open('/landing', '_blank')" aria-label="Abrir página institucional" title="Página StitsAgent">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CANVAS -->
+  <main class="canvas">
+    <div class="topbar">
+      <div class="scope-left">
+        <a class="brand-wordmark" href="/" aria-label="STITS Agent">
+          <span class="brand-stits">STITS</span><span class="brand-dot" aria-hidden="true"></span><span class="brand-agent">Agent</span>
+        </a>
+        <span class="scope-sep">/</span>
+        <select class="proj-select" id="proj-sel" aria-label="Selecionar projeto" onchange="carregarProjeto(this.value)">{opcoes}</select>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" type="search" id="search-input" aria-label="Buscar no contexto do projeto" placeholder="Buscar no contexto..." onkeyup="if(event.key==='Enter')buscarConteudo()">
+          <span class="search-kbd" aria-hidden="true">Ctrl+B</span>
         </div>
-        <div class="tcard">
-          <div class="tdisp tact"><span class="tdot dact" id="dot-codigo"></span><span id="timer-codigo">00:00:00</span></div>
-          <div class="tlbl" id="label-codigo">Codando</div>
+        <div class="mobile-utils">
+          <button type="button" class="btn btn-icon" onclick="toggleTheme()" aria-label="Alternar tema">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button type="button" class="btn btn-icon" onclick="abrirPreferencias()" aria-label="Preferências">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </button>
+        </div>
+        <span id="hclock" class="clock num" aria-label="Hora local">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- TITLE ROW + ONE FINDING + PRIMARY ACTION -->
+    <div class="title-row">
+      <div class="title-main">
+        <div class="title-line">
+          <h1 id="project-title">{html_lib.escape(projeto_atual)}</h1>
+          <button type="button" id="git-pill" class="pill pill-btn" onclick="switchView('commits')" title="Ver histórico Git">Verificando Git</button>
+          <button type="button" id="age-pill" class="pill warn pill-btn" style="display:none;" onclick="rodarCrawler()">Contexto desatualizado</button>
+        </div>
+        <p class="finding" id="finding-line">Carregando contexto e status do repositório...</p>
+      </div>
+      <div class="title-actions">
+        <button type="button" class="btn" onclick="salvarSessao()">Salvar sessão</button>
+        <button type="button" class="btn btn-primary" id="btn-craw" onclick="rodarCrawler()" title="Atalho: Ctrl+S">
+          <span class="spin" id="spin-craw" aria-hidden="true"></span>
+          <span>Sincronizar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DIVIDED 4-COLUMN TELEMETRY STRIP -->
+    <section class="kpis" aria-label="Resumo da sessão e contexto">
+      <div class="kpi">
+        <span class="kpi-label">Sessão aberta</span>
+        <span class="kpi-value num" id="timer-sessao">00:00:00</span>
+        <span class="kpi-meta num" id="session-started">Iniciada agora</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Tempo codando</span>
+        <span class="kpi-value num" id="timer-codigo">00:00:00</span>
+        <span class="kpi-meta" id="label-codigo">Aguardando alterações</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Contexto indexado</span>
+        <span class="kpi-value num"><span id="stat-total">0</span><small>caract.</small></span>
+        <span class="kpi-meta num" id="stat-breakdown">0 letras · 0 núm. · 0 símb.</span>
+        <div class="comp-track" aria-hidden="true">
+          <div class="comp-seg-l" id="seg-letras" style="width:0%"></div>
+          <div class="comp-seg-n" id="seg-numeros" style="width:0%"></div>
+          <div class="comp-seg-e" id="seg-especiais" style="width:0%"></div>
         </div>
       </div>
-    </div>
+      <div class="kpi">
+        <span class="kpi-label">Alterações Git</span>
+        <span class="kpi-value num"><span id="stat-git-count">0</span><small>arquivos</small></span>
+        <span class="kpi-meta" id="stat-age">Verificando idade do resumo</span>
+      </div>
+    </section>
 
-    <div class="card" style="padding:18px;">
-      <div class="slbl">📊 ANÁLISE DO CONTEXTO</div>
-      <div class="sgrid">
-        <div class="scard"><div class="sval cb" id="stat-letras">-</div><div class="slb">Letras</div></div>
-        <div class="scard"><div class="sval cg" id="stat-numeros">-</div><div class="slb">Números</div></div>
-        <div class="scard"><div class="sval cv" id="stat-especiais">-</div><div class="slb">Especiais</div></div>
-      </div>
-      <div class="scard" style="margin-top:7px;">
-        <div class="sval cy" id="stat-total">-</div><div class="slb">Total de Caracteres</div>
-      </div>
-    </div>
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <div class="workspace-grid">
+      <!-- LEFT PRIMARY PANEL -->
+      <section class="panel main-panel" aria-label="Área principal de trabalho">
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist" aria-label="Visões do projeto">
+            <button type="button" class="tab" role="tab" id="tab-chat" aria-selected="true" onclick="switchView('chat')">Assistente</button>
+            <button type="button" class="tab" role="tab" id="tab-text" aria-selected="false" onclick="switchView('text')">Resumo</button>
+            <button type="button" class="tab" role="tab" id="tab-diag" aria-selected="false" onclick="switchView('diag')">Diagrama</button>
+            <button type="button" class="tab" role="tab" id="tab-git" aria-selected="false" onclick="switchView('commits')">Histórico Git</button>
+            <button type="button" class="tab" role="tab" id="tab-chart" aria-selected="false" onclick="switchView('chart')">Produtividade</button>
+          </div>
+          <span class="panel-meta" id="view-label">Contexto Gemini</span>
+        </div>
 
-    <div class="card" style="padding:18px;">
-      <div class="slbl">⚡ GIT STATUS</div>
-      <div style="font-size:.7rem;color:var(--dim);margin-bottom:6px;word-break:break-all;" id="proj-path"></div>
-      <pre id="git-stat" style="font-size:.72rem;min-height:50px;border:none;background:var(--bg3);padding:10px;border-radius:10px;">Carregando...</pre>
-    </div>
+        <div class="view-area">
+          <!-- CHAT -->
+          <div id="chat-container">
+            <div class="chat-msgs" id="chat-msgs">
+              <div class="msg ai">
+                <div class="msg-role">StitsAgent</div>
+                <div>Conectado ao contexto estrutural do projeto selecionado. Pergunte sobre módulos, arquivos ou histórico Git.</div>
+              </div>
+              <div class="starter-block" id="chat-starters">
+                <div class="starter-label">Consultas rápidas sobre este repositório</div>
+                <div class="starter-grid">
+                  <button type="button" class="starter-btn" onclick="enviarPromptRapido('Explique a arquitetura principal e os diretórios deste projeto.')">
+                    <span class="starter-title">Arquitetura geral</span>
+                    <span class="starter-sub">Mapa de pastas, módulos e responsabilidades</span>
+                  </button>
+                  <button type="button" class="starter-btn" onclick="enviarPromptRapido('Quais scripts, ferramentas e TODOs estão registrados no contexto atual?')">
+                    <span class="starter-title">Scripts e pendências</span>
+                    <span class="starter-sub">Automação disponível e itens em aberto</span>
+                  </button>
+                  <button type="button" class="starter-btn" onclick="enviarPromptRapido('Resuma o que preciso saber antes de alterar o código deste projeto.')">
+                    <span class="starter-title">Guia de entrada</span>
+                    <span class="starter-sub">Pontos críticos e fluxo de trabalho</span>
+                  </button>
+                </div>
+                <div class="context-preview" id="context-preview">
+                  <div class="context-preview-head">
+                    <span>Estrutura indexada no contexto</span>
+                    <button type="button" class="text-action" onclick="switchView('text')">Abrir resumo completo</button>
+                  </div>
+                  <div class="context-preview-rows" id="context-preview-rows">
+                    <div class="ctx-row"><span class="ctx-row-name">Carregando estrutura...</span><span class="ctx-row-val">—</span></div>
+                  </div>
+                </div>
+                <div class="context-preview" id="commits-preview">
+                  <div class="context-preview-head">
+                    <span>Commits recentes</span>
+                    <button type="button" class="text-action" onclick="switchView('commits')">Ver histórico Git</button>
+                  </div>
+                  <div id="commits-preview-rows">
+                    <div class="ctx-row"><span class="ctx-row-name">Carregando commits...</span><span class="ctx-row-val">—</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-composer">
+              <input class="chat-input" type="text" id="chat-input" aria-label="Mensagem para o StitsAgent" placeholder="Pergunte sobre a arquitetura, scripts ou pendências do projeto..." onkeyup="if(event.key==='Enter')enviarChat()">
+              <button type="button" class="btn btn-primary" onclick="enviarChat()">Enviar</button>
+            </div>
+          </div>
 
-    <div class="card" style="padding:18px;">
-      <div class="slbl">🤖 MODO AGENTE</div>
-      <div style="display:flex;align-items:center;gap:8px;color:var(--ok);">
-        <div style="width:9px;height:9px;background:var(--ok);border-radius:50%;box-shadow:0 0 8px var(--ok);"></div>
-        <span style="font-weight:600;">Operacional</span>
-      </div>
-      <p style="font-size:.72rem;color:var(--dim);margin-top:7px;">Memória ativa · Sync Git a cada 15s</p>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="btn bsec" style="flex:1;justify-content:center;" onclick="window.location.reload()">🔄 Recarregar</button>
-      </div>
-      <div style="font-size:.65rem;color:var(--dim);margin-top:6px;">
-        <span style="background:var(--bg3);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono';">Ctrl+B</span> Buscar &nbsp;
-        <span style="background:var(--bg3);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono';">Ctrl+S</span> Sync &nbsp;
-        <span style="background:var(--bg3);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono';">Ctrl+T</span> Tema
-      </div>
+          <!-- RESUMO / BUSCA -->
+          <div id="text-container">
+            <div class="search-banner" id="search-banner">
+              <span id="search-banner-txt">Exibindo resultados da busca</span>
+              <button type="button" class="text-action" onclick="limparBusca()">Limpar filtro</button>
+            </div>
+            <pre class="code-view" id="resumo-content">Carregando resumo do projeto...</pre>
+          </div>
+
+          <!-- DIAGRAMA -->
+          <div id="mermaid-container">
+            <div class="diag-controls">
+              <button type="button" class="diag-btn" onclick="diagZoom(1.2)" aria-label="Aumentar zoom">+</button>
+              <button type="button" class="diag-btn" onclick="diagZoom(0.8)" aria-label="Diminuir zoom">-</button>
+              <button type="button" class="diag-btn" onclick="diagReset()">Ajustar</button>
+            </div>
+            <div id="mermaid-content"></div>
+          </div>
+
+          <!-- HISTÓRICO GIT -->
+          <div id="commits-container">
+            <table class="commits-table">
+              <thead>
+                <tr>
+                  <th>Commit</th>
+                  <th>Mensagem</th>
+                  <th class="r">Data</th>
+                </tr>
+              </thead>
+              <tbody id="clist">
+                <tr><td colspan="3" style="color:var(--muted);">Carregando histórico Git...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- GRÁFICO DE PRODUTIVIDADE -->
+          <div id="charts-container">
+            <div class="chart-head">
+              <span class="panel-meta" id="chart-summary">Últimas 7 datas registradas</span>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-1);"></span>Horas codando</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-2);"></span>Sessão total</span>
+              </div>
+            </div>
+            <div class="chart-stage" id="chart-stage"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT RAIL -->
+      <aside class="side-column" aria-label="Ferramentas da sessão">
+        <!-- POMODORO -->
+        <section class="panel" id="pomo-panel" aria-label="Temporizador de foco">
+          <div class="panel-head">
+            <h2>Modo foco</h2>
+            <span class="panel-meta" id="plbl">Pronto</span>
+          </div>
+          <div class="pomo-readout">
+            <span class="pomo-time num" id="ptime">25:00</span>
+            <span class="panel-meta num" id="pomo-pct">0%</span>
+          </div>
+          <div class="pg-track" aria-hidden="true"><div class="pg-fill" id="pfill"></div></div>
+          <div class="pomo-actions">
+            <button type="button" class="btn" id="pstart" onclick="pomoCtrl('start')">Iniciar</button>
+            <button type="button" class="btn" onclick="pomoCtrl('reset')">Reiniciar</button>
+          </div>
+        </section>
+
+        <!-- GIT WORKING TREE -->
+        <section class="panel" aria-label="Status do Git">
+          <div class="panel-head">
+            <h2>Árvore de trabalho</h2>
+            <span class="panel-meta num" id="git-files-meta">0 itens</span>
+          </div>
+          <div class="path-line" id="proj-path" title="">Carregando caminho...</div>
+          <pre class="git-pre" id="git-stat">Verificando status...</pre>
+        </section>
+
+        <!-- AGENT STATUS -->
+        <section class="panel agent-panel" aria-label="Estado do agente">
+          <div class="panel-head">
+            <h2>Estado do agente</h2>
+            <span class="pill pos">Operacional</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-k">Monitoramento Git</span>
+              <span class="kv-v num">15 s</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">Preferências globais</span>
+              <button type="button" class="text-action" onclick="abrirPreferencias()">Editar JSON</button>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">Atalhos</span>
+              <span class="kv-v">Ctrl+B · Ctrl+S · Ctrl+T</span>
+            </div>
+          </div>
+          <div class="agent-foot">
+            <button type="button" class="btn" style="width:100%;" onclick="window.location.reload()">Recarregar painel</button>
+          </div>
+        </section>
+      </aside>
     </div>
-  </div>
+  </main>
 </div>
-</div>
 
-<div class="foverlay" id="foverlay">🍅 FOCO ATIVO &nbsp;—&nbsp; <span id="fcnt"></span></div>
-<div id="toast-container"></div>
+<div id="toast-container" aria-live="polite"></div>
 
-<div class="modal-overlay" id="modal-prefs">
+<!-- MODAL PREFERÊNCIAS -->
+<div class="modal-overlay" id="modal-prefs" role="dialog" aria-modal="true" aria-labelledby="modal-prefs-title">
   <div class="modal">
-    <div class="modal-header">
-      <span>⚙️ Memória de Preferências</span>
-      <span class="close-modal" onclick="fecharPreferencias()">✖</span>
+    <div class="modal-head">
+      <h2 id="modal-prefs-title">Preferências do agente</h2>
+      <button type="button" class="btn btn-icon" onclick="fecharPreferencias()" aria-label="Fechar preferências">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <p style="font-size: 0.8rem; color: var(--dim);">O StitsAgent lembrará dessas regras de código e comportamento em qualquer projeto. Edite em formato JSON válido.</p>
-    <textarea id="prefs-textarea" spellcheck="false"></textarea>
-    <button class="btn" style="justify-content: center;" onclick="salvarPreferencias()"><span class="spin" id="spin-prefs"></span>💾 Salvar Preferências</button>
+    <p class="panel-meta">Regras aplicadas pelo StitsAgent em todos os projetos. Mantenha um JSON válido.</p>
+    <div>
+      <label class="field-label" for="prefs-textarea">Configuração (JSON)</label>
+      <textarea id="prefs-textarea" spellcheck="false"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="fecharPreferencias()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="salvarPreferencias()">
+        <span class="spin" id="spin-prefs" aria-hidden="true"></span>
+        <span>Salvar preferências</span>
+      </button>
+    </div>
   </div>
 </div>
 
 <script>
+const two = n => (n < 10 ? '0' : '') + n;
 function escHtml(s) {{
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }}
+function fmtInt(n) {{
+  return Number(n || 0).toLocaleString('pt-BR');
+}}
 
+// ── TOASTS ──────────────────────────────────────────────
 function showToast(msg, type='info') {{
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
-  toast.className = `toast ${{type}}`;
-  let icon = 'ℹ️';
-  if(type==='success') icon = '✅';
-  if(type==='error') icon = '❌';
-  toast.innerHTML = `<span>${{icon}}</span><span>${{escHtml(msg.replace(/✅|❌/g, '').trim())}}</span>`;
+  toast.className = 'toast ' + type;
+  toast.textContent = String(msg || '').trim();
   container.appendChild(toast);
-  setTimeout(() => toast.classList.add('show'), 10);
+  requestAnimationFrame(() => toast.classList.add('show'));
   setTimeout(() => {{
     toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 300);
-  }}, 3000);
+    setTimeout(() => toast.remove(), 200);
+  }}, 3200);
 }}
 
+// ── PREFERÊNCIAS ────────────────────────────────────────
 async function abrirPreferencias() {{
-  document.getElementById('modal-prefs').style.display = 'flex';
+  document.getElementById('modal-prefs').classList.add('open');
   try {{
     const d = await (await fetch('/api/prefs-get')).json();
-    document.getElementById('prefs-textarea').value = JSON.stringify(d, null, 4);
-  }} catch(e) {{ showToast('Erro ao ler preferências', 'error'); }}
+    document.getElementById('prefs-textarea').value = JSON.stringify(d, null, 2);
+  }} catch(e) {{ showToast('Erro ao carregar preferências.', 'error'); }}
 }}
-function fecharPreferencias() {{ document.getElementById('modal-prefs').style.display = 'none'; }}
+function fecharPreferencias() {{
+  document.getElementById('modal-prefs').classList.remove('open');
+}}
 async function salvarPreferencias() {{
   const txt = document.getElementById('prefs-textarea').value;
   try {{
     const p = JSON.parse(txt);
-    document.getElementById('spin-prefs').style.display='inline-block';
+    document.getElementById('spin-prefs').classList.add('on');
     const res = await (await fetch('/api/prefs-save', {{
       method: 'POST', body: JSON.stringify(p), headers: {{'Content-Type': 'application/json'}}
     }})).json();
     showToast(res.message, 'success');
     fecharPreferencias();
   }} catch(e) {{
-    showToast('Erro: Formato JSON inválido.', 'error');
+    showToast('Formato JSON inválido.', 'error');
   }} finally {{
-    document.getElementById('spin-prefs').style.display='none';
+    document.getElementById('spin-prefs').classList.remove('on');
   }}
 }}
 
-let projetoAtivo = "", rawResumo = "", isDark = true;
+// ── ESTADO GLOBAL ───────────────────────────────────────
+let projetoAtivo = "", rawResumo = "", isDark = true, lastGitCount = 0, lastAgeHours = 0, totalChars = 0;
+let panZoomInst = null;
 const startSession = Date.now();
 let sCodando = 0, codandoAtivo = false;
+(function initStartedStamp() {{
+  const d = new Date(startSession);
+  document.getElementById('session-started').textContent = 'Desde ' + two(d.getHours()) + ':' + two(d.getMinutes());
+}})();
 
+// ── RELÓGIO ─────────────────────────────────────────────
 function tic() {{
   const n = new Date();
-  document.getElementById('hclock').innerText =
-    [n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+  document.getElementById('hclock').textContent = two(n.getHours()) + ':' + two(n.getMinutes()) + ':' + two(n.getSeconds());
 }}
 setInterval(tic, 1000); tic();
 
+// ── TEMA ────────────────────────────────────────────────
+function updateThemeIcon() {{
+  const ico = document.getElementById('theme-ico');
+  if (!ico) return;
+  ico.innerHTML = isDark
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}}
 function toggleTheme() {{
   isDark = !isDark;
   document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  document.getElementById('btn-theme').innerText = isDark ? '🌙' : '☀️';
+  updateThemeIcon();
+  if (document.getElementById('tab-diag').getAttribute('aria-selected') === 'true') gerarDiagrama();
+  if (document.getElementById('tab-chart').getAttribute('aria-selected') === 'true') gerarGrafico();
 }}
 
+// ── ATALHOS ─────────────────────────────────────────────
 document.addEventListener('keydown', e => {{
-  if (e.ctrlKey && e.key === 'b') {{ e.preventDefault(); document.getElementById('search-input').focus(); }}
-  if (e.ctrlKey && e.key === 's') {{ e.preventDefault(); rodarCrawler(); }}
-  if (e.ctrlKey && e.key === 't') {{ e.preventDefault(); toggleTheme(); }}
+  if (e.key === 'Escape') fecharPreferencias();
+  if (e.ctrlKey && e.key.toLowerCase() === 'b') {{ e.preventDefault(); document.getElementById('search-input').focus(); }}
+  if (e.ctrlKey && e.key.toLowerCase() === 's') {{ e.preventDefault(); rodarCrawler(); }}
+  if (e.ctrlKey && e.key.toLowerCase() === 't') {{ e.preventDefault(); toggleTheme(); }}
 }});
 
+// ── TIMERS ──────────────────────────────────────────────
 function fmtT(s) {{
-  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
-  return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':');
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return two(h) + ':' + two(m) + ':' + two(sec);
 }}
 setInterval(() => {{
   const elapsed = Math.floor((Date.now() - startSession) / 1000);
-  document.getElementById('timer-sessao').innerText = fmtT(elapsed);
+  document.getElementById('timer-sessao').textContent = fmtT(elapsed);
 }}, 1000);
 setInterval(() => {{
-  if (codandoAtivo) {{ sCodando++; document.getElementById('timer-codigo').innerText = fmtT(sCodando); }}
+  if (codandoAtivo) {{
+    sCodando++;
+    document.getElementById('timer-codigo').textContent = fmtT(sCodando);
+  }}
 }}, 1000);
 
-let pomoState='idle', pomoRem=25*60, pomoTot=25*60, pomoIV=null;
+// ── POMODORO ────────────────────────────────────────────
+let pomoState = 'idle', pomoRem = 25 * 60, pomoTot = 25 * 60, pomoIV = null;
 function pomoCtrl(a) {{
-  if (a==='start') {{
-    if (pomoState==='idle'||pomoState==='pause') {{
-      pomoState='focus'; pomoTot=pomoRem;
-      document.getElementById('pstart').innerText='⏸ Pausar';
-      document.getElementById('ptime').className='ptime pf';
-      document.getElementById('pfill').style.background='var(--err)';
-      document.getElementById('foverlay').style.display='block';
-      document.body.classList.add('fmode');
-      pomoIV=setInterval(pomoTick,1000);
-    }} else if (pomoState==='focus') {{
-      pomoState='pause'; clearInterval(pomoIV);
-      document.getElementById('pstart').innerText='▶ Retomar';
-      document.getElementById('foverlay').style.display='none';
-      document.body.classList.remove('fmode');
+  const panel = document.getElementById('pomo-panel');
+  const tEl = document.getElementById('ptime');
+  if (a === 'start') {{
+    if (pomoState === 'idle' || pomoState === 'pause') {{
+      pomoState = 'focus';
+      if (pomoRem === 0) pomoRem = 25 * 60;
+      pomoTot = 25 * 60;
+      document.getElementById('pstart').textContent = 'Pausar';
+      document.getElementById('plbl').textContent = 'Em foco';
+      tEl.className = 'pomo-time num active';
+      panel.classList.add('focus-active');
+      pomoIV = setInterval(pomoTick, 1000);
+    }} else if (pomoState === 'focus') {{
+      pomoState = 'pause';
+      clearInterval(pomoIV);
+      document.getElementById('pstart').textContent = 'Retomar';
+      document.getElementById('plbl').textContent = 'Pausado';
+      panel.classList.remove('focus-active');
     }}
   }} else {{
-    clearInterval(pomoIV); pomoState='idle'; pomoRem=25*60; pomoTot=25*60;
-    document.getElementById('ptime').innerText='25:00';
-    document.getElementById('ptime').className='ptime pi';
-    document.getElementById('plbl').innerText='Pronto para começar';
-    document.getElementById('pfill').style.width='0%';
-    document.getElementById('pstart').innerText='▶ Iniciar';
-    document.getElementById('foverlay').style.display='none';
-    document.body.classList.remove('fmode');
+    clearInterval(pomoIV);
+    pomoState = 'idle'; pomoRem = 25 * 60; pomoTot = 25 * 60;
+    tEl.textContent = '25:00';
+    tEl.className = 'pomo-time num';
+    document.getElementById('plbl').textContent = 'Pronto';
+    document.getElementById('pomo-pct').textContent = '0%';
+    document.getElementById('pfill').style.width = '0%';
+    document.getElementById('pstart').textContent = 'Iniciar';
+    panel.classList.remove('focus-active');
   }}
 }}
 function pomoTick() {{
   pomoRem--;
-  if (pomoRem<=0) {{
-    clearInterval(pomoIV); pomoState='idle'; pomoRem=25*60; pomoTot=25*60;
-    document.getElementById('ptime').innerText='00:00';
-    document.getElementById('ptime').className='ptime pp';
-    document.getElementById('plbl').innerText='✅ Ciclo concluído! Descanse 5 min.';
-    document.getElementById('pfill').style.width='100%';
-    document.getElementById('pstart').innerText='▶ Novo Ciclo';
-    document.getElementById('foverlay').style.display='none';
-    document.body.classList.remove('fmode');
+  const panel = document.getElementById('pomo-panel');
+  const tEl = document.getElementById('ptime');
+  if (pomoRem <= 0) {{
+    clearInterval(pomoIV);
+    pomoState = 'idle'; pomoRem = 25 * 60;
+    tEl.textContent = '00:00';
+    tEl.className = 'pomo-time num done';
+    document.getElementById('plbl').textContent = 'Concluído · pausa 5 min';
+    document.getElementById('pomo-pct').textContent = '100%';
+    document.getElementById('pfill').style.width = '100%';
+    document.getElementById('pstart').textContent = 'Novo ciclo';
+    panel.classList.remove('focus-active');
+    showToast('Ciclo Pomodoro concluído.', 'success');
     return;
   }}
-  const m=Math.floor(pomoRem/60), s=pomoRem%60;
-  const disp=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  document.getElementById('ptime').innerText=disp;
-  document.getElementById('fcnt').innerText=disp;
-  document.getElementById('plbl').innerText='🎯 Foco! '+Math.ceil(pomoRem/60)+' min restantes';
-  document.getElementById('pfill').style.width=((pomoTot-pomoRem)/pomoTot*100).toFixed(1)+'%';
+  const m = Math.floor(pomoRem / 60), s = pomoRem % 60;
+  const pct = Math.round(((pomoTot - pomoRem) / pomoTot) * 100);
+  tEl.textContent = two(m) + ':' + two(s);
+  document.getElementById('pomo-pct').textContent = pct + '%';
+  document.getElementById('pfill').style.width = pct + '%';
 }}
 
+// ── FINDING LINE (RECONCILED FROM LIVE STATE) ───────────
+function atualizarFinding() {{
+  const gitTxt = lastGitCount > 0
+    ? lastGitCount + (lastGitCount === 1 ? ' arquivo modificado' : ' arquivos modificados')
+    : 'Repositório limpo';
+  let ageTxt = 'Resumo atualizado recentemente';
+  if (lastAgeHours >= 24) ageTxt = 'Resumo com ' + Math.floor(lastAgeHours / 24) + ' d sem sincronizar';
+  else if (lastAgeHours >= 2) ageTxt = 'Resumo desatualizado há ' + Math.round(lastAgeHours) + ' h';
+  else if (lastAgeHours >= 0.1) ageTxt = 'Sincronizado há ' + Math.max(1, Math.round(lastAgeHours * 60)) + ' min';
+  document.getElementById('finding-line').textContent =
+    gitTxt + ' · ' + ageTxt + ' · ' + fmtInt(totalChars) + ' caracteres no contexto';
+}}
+
+// ── CARREGAR PROJETO ────────────────────────────────────
 async function carregarProjeto(nome) {{
-  projetoAtivo=nome;
+  projetoAtivo = nome;
+  document.getElementById('project-title').textContent = nome;
+  document.getElementById('search-banner').classList.remove('on');
   const q = encodeURIComponent(nome);
-  const d=await (await fetch('/api/projeto?nome='+q)).json();
-  rawResumo=d.resumo;
-  document.getElementById('resumo-content').innerText=rawResumo;
-  document.getElementById('proj-path').innerText=d.caminho;
-  calcularStats(rawResumo);
-  const g=await (await fetch('/api/status?projeto='+q)).json();
-  document.getElementById('git-stat').innerText=g.git;
-  atualizarBadgeGit(g.git);
-  verificarIdade();
-  if(document.getElementById('tab-diag').classList.contains('active')) gerarDiagrama();
-  if(document.getElementById('tab-git').classList.contains('active')) carregarCommits();
-  if(document.getElementById('tab-chart').classList.contains('active')) gerarGrafico();
+  try {{
+    const d = await (await fetch('/api/projeto?nome=' + q)).json();
+    rawResumo = d.resumo || '';
+    document.getElementById('resumo-content').textContent = rawResumo;
+    const pEl = document.getElementById('proj-path');
+    pEl.textContent = d.caminho || '';
+    pEl.title = d.caminho || '';
+    calcularStats(rawResumo);
+  }} catch(e) {{
+    document.getElementById('resumo-content').textContent = 'Não foi possível carregar RESUMO_PROJETO.md.';
+  }}
+  try {{
+    const g = await (await fetch('/api/status?projeto=' + q)).json();
+    document.getElementById('git-stat').textContent = g.git || 'Git não detectado.';
+    atualizarBadgeGit(g.git);
+  }} catch(e) {{}}
+  await verificarIdade();
+  atualizarFinding();
+  carregarCommitsPreview();
+  if (document.getElementById('tab-diag').getAttribute('aria-selected') === 'true') gerarDiagrama();
+  if (document.getElementById('tab-git').getAttribute('aria-selected') === 'true') carregarCommits();
+  if (document.getElementById('tab-chart').getAttribute('aria-selected') === 'true') gerarGrafico();
 }}
 
 function atualizarBadgeGit(txt) {{
-  const linhas=(txt||'').trim().split('\\n').filter(l=>l&&l!=='Git não detectado.'&&l!=='Repositório limpo.');
-  codandoAtivo=linhas.length>0;
-  document.getElementById('gbadge').classList.toggle('on',linhas.length>0);
-  document.getElementById('gbadge-txt').innerText=linhas.length+' alteração(ões)';
-  document.getElementById('dot-codigo').className='tdot '+(linhas.length>0?'dact':'dpau');
-  document.getElementById('label-codigo').innerText=linhas.length>0?'Codando':'Pausado';
+  const raw = (txt || '').trim();
+  const isNoGit = raw === 'Git não detectado.' || !raw;
+  const isClean = raw === 'Repositório limpo.';
+  const linhas = (isNoGit || isClean) ? [] : raw.split('\\n').filter(Boolean);
+  lastGitCount = linhas.length;
+  codandoAtivo = lastGitCount > 0;
+
+  const pill = document.getElementById('git-pill');
+  if (isNoGit) {{
+    pill.className = 'pill pill-btn';
+    pill.textContent = 'Sem Git';
+  }} else if (lastGitCount > 0) {{
+    pill.className = 'pill warn pill-btn';
+    pill.textContent = lastGitCount + (lastGitCount === 1 ? ' alteração' : ' alterações');
+  }} else {{
+    pill.className = 'pill pos pill-btn';
+    pill.textContent = 'Repositório limpo';
+  }}
+
+  document.getElementById('stat-git-count').textContent = fmtInt(lastGitCount);
+  document.getElementById('git-files-meta').textContent = lastGitCount + (lastGitCount === 1 ? ' item' : ' itens');
+  const lblCod = document.getElementById('label-codigo');
+  lblCod.textContent = codandoAtivo ? 'Em atividade' : 'Pausado';
+  lblCod.className = 'kpi-meta' + (codandoAtivo ? ' pos' : '');
+  atualizarFinding();
 }}
 
 async function verificarIdade() {{
   try {{
-    const d=await (await fetch('/api/resumo-age?nome='+encodeURIComponent(projetoAtivo))).json();
-    document.getElementById('abadge').classList.toggle('on',d.horas>=2);
-    document.getElementById('abadge-txt').innerText='Contexto desatualizado ('+Math.round(d.horas)+'h)';
+    const d = await (await fetch('/api/resumo-age?nome=' + encodeURIComponent(projetoAtivo))).json();
+    lastAgeHours = Number(d.horas || 0);
+    const stale = lastAgeHours >= 2;
+    const agePill = document.getElementById('age-pill');
+    agePill.style.display = stale ? 'inline-flex' : 'none';
+    agePill.textContent = 'Desatualizado há ' + Math.round(lastAgeHours) + ' h';
+    const statAge = document.getElementById('stat-age');
+    statAge.textContent = stale
+      ? 'Atualizar (' + Math.round(lastAgeHours) + ' h)'
+      : 'Contexto em dia';
+    statAge.className = 'kpi-meta' + (stale ? ' warn' : '');
   }} catch(e) {{}}
 }}
 
-async function carregarCommits() {{
-  const list=document.getElementById('clist');
-  list.innerHTML='<p style="color:var(--dim);text-align:center;padding:24px;">Carregando...</p>';
-  try {{
-    const d=await (await fetch('/api/git-log?nome='+encodeURIComponent(projetoAtivo)+'&limit=15')).json();
-    if(!d.commits||!d.commits.length) {{ list.innerHTML='<p style="color:var(--dim);text-align:center;padding:24px;">Nenhum commit encontrado.</p>'; return; }}
-    list.innerHTML=d.commits.map(c=>`
-      <div class="citem"><div class="cdot"></div>
-      <div><div class="cmsg">${{escHtml(c.msg)}}</div><div class="chash">${{escHtml(c.hash)}} · ${{escHtml(c.date)}}</div></div></div>`).join('');
-  }} catch(e) {{ list.innerHTML='<p style="color:var(--dim);text-align:center;padding:24px;">Git não disponível.</p>'; }}
+// ── ESTATÍSTICAS DO CONTEXTO (SEM ANIMAÇÃO FAKE) ────────
+function calcularStats(txt) {{
+  let l = 0, n = 0, e = 0;
+  for (const c of (txt || '')) {{
+    if (/[a-zA-Z\u00C0-\u00FA]/.test(c)) l++;
+    else if (/[0-9]/.test(c)) n++;
+    else if (c.trim() !== '') e++;
+  }}
+  totalChars = l + n + e;
+  document.getElementById('stat-total').textContent = fmtInt(totalChars);
+  document.getElementById('stat-breakdown').textContent =
+    fmtInt(l) + ' L · ' + fmtInt(n) + ' N · ' + fmtInt(e) + ' S';
+  const den = totalChars || 1;
+  document.getElementById('seg-letras').style.width = ((l / den) * 100).toFixed(1) + '%';
+  document.getElementById('seg-numeros').style.width = ((n / den) * 100).toFixed(1) + '%';
+  document.getElementById('seg-especiais').style.width = ((e / den) * 100).toFixed(1) + '%';
+  renderContextPreview(txt);
 }}
+
+function renderContextPreview(txt) {{
+  const box = document.getElementById('context-preview-rows');
+  if (!box) return;
+  const lines = (txt || '').split('\\n');
+  const folders = [];
+  let rootFiles = 0;
+  let curFolder = null;
+  for (const line of lines) {{
+    const cl = line.replace(/\\r/g, '');
+    const m = cl.match(/^(\\s*)- (.+)$/);
+    if (!m) continue;
+    const lvl = Math.floor(m[1].length / 4);
+    const name = m[2].trim();
+    if (lvl === 1 && name.endsWith('/')) {{
+      curFolder = {{ name: name, files: 0 }};
+      folders.push(curFolder);
+    }} else if (lvl === 1 && !name.endsWith('/')) {{
+      rootFiles++;
+    }} else if (lvl >= 2 && !name.endsWith('/') && curFolder) {{
+      curFolder.files++;
+    }}
+  }}
+  const items = [];
+  if (rootFiles > 0) items.push({{ name: './ (raiz)', val: rootFiles + (rootFiles === 1 ? ' arquivo' : ' arquivos') }});
+  folders
+    .filter(f => !f.name.startsWith('__') && !f.name.startsWith('.'))
+    .slice(0, 3)
+    .forEach(f => items.push({{ name: f.name, val: f.files + (f.files === 1 ? ' arquivo' : ' arquivos') }}));
+  if (!items.length) {{
+    box.innerHTML = '<div class="ctx-row"><span class="ctx-row-name">Execute Sincronizar para mapear diretórios</span><span class="ctx-row-val">—</span></div>';
+    return;
+  }}
+  box.innerHTML = items.map(it =>
+    '<div class="ctx-row"><span class="ctx-row-name">' + escHtml(it.name) + '</span><span class="ctx-row-val num">' + escHtml(it.val) + '</span></div>'
+  ).join('');
+}}
+
+async function carregarCommitsPreview() {{
+  const box = document.getElementById('commits-preview-rows');
+  if (!box) return;
+  try {{
+    const d = await (await fetch('/api/git-log?nome=' + encodeURIComponent(projetoAtivo) + '&limit=3')).json();
+    if (!d.commits || !d.commits.length) {{
+      box.innerHTML = '<div class="ctx-row"><span class="ctx-row-name">Sem histórico Git neste projeto</span><span class="ctx-row-val">—</span></div>';
+      return;
+    }}
+    box.innerHTML = d.commits.map(c =>
+      '<div class="ctx-row"><span class="ctx-row-name"><code class="commit-sha">' + escHtml(c.hash) + '</code> &nbsp;' + escHtml(c.msg) + '</span><span class="ctx-row-val num">' + escHtml(c.date) + '</span></div>'
+    ).join('');
+  }} catch(e) {{
+    box.innerHTML = '<div class="ctx-row"><span class="ctx-row-name">Git indisponível</span><span class="ctx-row-val">—</span></div>';
+  }}
+}}
+
+function enviarPromptRapido(texto) {{
+  const inp = document.getElementById('chat-input');
+  if (!inp) return;
+  inp.value = texto;
+  enviarChat();
+}}
+
+// ── TROCAR VISÃO ────────────────────────────────────────
+const VIEW_META = {{
+  chat: {{ tab: 'tab-chat', nav: 'nav-chat', box: 'chat-container', display: 'flex', label: 'Contexto Gemini' }},
+  text: {{ tab: 'tab-text', nav: 'nav-text', box: 'text-container', display: 'flex', label: 'RESUMO_PROJETO.md' }},
+  diag: {{ tab: 'tab-diag', nav: 'nav-diag', box: 'mermaid-container', display: 'block', label: 'Mapa de diretórios' }},
+  commits: {{ tab: 'tab-git', nav: 'nav-git', box: 'commits-container', display: 'block', label: 'Últimos 15 commits' }},
+  chart: {{ tab: 'tab-chart', nav: 'nav-chart', box: 'charts-container', display: 'flex', label: 'Sessões registradas' }}
+}};
 
 function switchView(v) {{
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  ['resumo-content','mermaid-container','commits-container','charts-container','chat-container'].forEach(id=>{{
-    document.getElementById(id).style.display='none';
-  }});
-  if(v==='text') {{ document.getElementById('tab-text').classList.add('active'); document.getElementById('resumo-content').style.display='block'; }}
-  if(v==='diag') {{ document.getElementById('tab-diag').classList.add('active'); document.getElementById('mermaid-container').style.display='block'; gerarDiagrama(); }}
-  if(v==='commits') {{ document.getElementById('tab-git').classList.add('active'); document.getElementById('commits-container').style.display='flex'; carregarCommits(); }}
-  if(v==='chart') {{ document.getElementById('tab-chart').classList.add('active'); document.getElementById('charts-container').style.display='block'; gerarGrafico(); }}
-  if(v==='chat') {{ document.getElementById('tab-chat').classList.add('active'); document.getElementById('chat-container').style.display='flex'; }}
+  const cfg = VIEW_META[v];
+  if (!cfg) return;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+  document.querySelectorAll('.rail-btn[id^="nav-"]').forEach(b => b.removeAttribute('aria-current'));
+  Object.values(VIEW_META).forEach(m => {{ document.getElementById(m.box).style.display = 'none'; }});
+
+  document.getElementById(cfg.tab).setAttribute('aria-selected', 'true');
+  document.getElementById(cfg.nav).setAttribute('aria-current', 'page');
+  document.getElementById(cfg.box).style.display = cfg.display;
+  document.getElementById('view-label').textContent = cfg.label;
+
+  if (v === 'diag') gerarDiagrama();
+  if (v === 'commits') carregarCommits();
+  if (v === 'chart') gerarGrafico();
 }}
 
+// ── CHAT ────────────────────────────────────────────────
 async function enviarChat() {{
   const inp = document.getElementById('chat-input');
   const txt = inp.value.trim();
-  if(!txt) return;
+  if (!txt) return;
   inp.value = '';
 
   const msgs = document.getElementById('chat-msgs');
-  msgs.innerHTML += `<div class="msg user">${{escHtml(txt)}}</div>`;
-  msgs.innerHTML += `<div class="msg ai" id="ai-typing"><span class="spin" style="display:inline-block; border-top-color:var(--p); width:10px; height:10px; margin-right:5px;"></span>Pensando...</div>`;
+  const starters = document.getElementById('chat-starters');
+  if (starters) starters.remove();
+  msgs.innerHTML += '<div class="msg user"><div class="msg-role">Você</div><div>' + escHtml(txt) + '</div></div>';
+  msgs.innerHTML += '<div class="msg ai" id="ai-typing"><div class="msg-role">StitsAgent</div><div>Processando contexto...</div></div>';
   msgs.scrollTop = msgs.scrollHeight;
 
   try {{
-    const res = await (await fetch('/api/chat?nome='+encodeURIComponent(projetoAtivo), {{
-      method: 'POST', body: JSON.stringify({{mensagem: txt}}), headers: {{'Content-Type': 'application/json'}}
+    const res = await (await fetch('/api/chat?nome=' + encodeURIComponent(projetoAtivo), {{
+      method: 'POST', body: JSON.stringify({{ mensagem: txt }}), headers: {{ 'Content-Type': 'application/json' }}
     }})).json();
-    if(document.getElementById('ai-typing')) document.getElementById('ai-typing').remove();
+    const typing = document.getElementById('ai-typing');
+    if (typing) typing.remove();
     const r = escHtml(res.resposta).replace(/\\n/g, '<br>');
-    msgs.innerHTML += `<div class="msg ai">${{r}}</div>`;
+    msgs.innerHTML += '<div class="msg ai"><div class="msg-role">StitsAgent</div><div>' + r + '</div></div>';
   }} catch(e) {{
-    if(document.getElementById('ai-typing')) document.getElementById('ai-typing').remove();
-    msgs.innerHTML += `<div class="msg ai" style="color:var(--err);">❌ Erro ao conectar com o motor de IA.</div>`;
+    const typing = document.getElementById('ai-typing');
+    if (typing) typing.remove();
+    msgs.innerHTML += '<div class="msg ai err"><div class="msg-role">StitsAgent</div><div>Não foi possível conectar ao motor Gemini.</div></div>';
   }}
   msgs.scrollTop = msgs.scrollHeight;
 }}
 
-let prodChartInst = null;
-async function gerarGrafico() {{
+// ── HISTÓRICO GIT ───────────────────────────────────────
+async function carregarCommits() {{
+  const tbody = document.getElementById('clist');
+  tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Carregando commits...</td></tr>';
   try {{
-    const d = await (await fetch('/api/logs-stats?nome='+encodeURIComponent(projetoAtivo))).json();
-    const ctx = document.getElementById('prodChart').getContext('2d');
-    if(prodChartInst) prodChartInst.destroy();
-    prodChartInst = new Chart(ctx, {{
-      type: 'bar',
-      data: {{
-        labels: d.dates,
-        datasets: [
-          {{ label: 'Horas Totais (Sessão)', data: d.sessao.map(v=>v/3600), backgroundColor: '#60a5fa', borderRadius: 4 }},
-          {{ label: 'Horas Codando', data: d.codigo.map(v=>v/3600), backgroundColor: '#34d399', borderRadius: 4 }}
-        ]
-      }},
-      options: {{
-        responsive: true, maintainAspectRatio: false,
-        plugins: {{ legend: {{ labels: {{ color: isDark ? '#f3f4f6' : '#0f172a' }} }} }},
-        scales: {{
-          y: {{ beginAtZero: true, grid: {{ color: 'rgba(255,255,255,0.05)' }}, ticks: {{ color: '#94a3b8' }} }},
-          x: {{ grid: {{ display: false }}, ticks: {{ color: '#94a3b8' }} }}
-        }}
-      }}
-    }});
-  }} catch(e) {{ console.error('Erro ao gerar gráfico:', e); }}
+    const d = await (await fetch('/api/git-log?nome=' + encodeURIComponent(projetoAtivo) + '&limit=15')).json();
+    if (!d.commits || !d.commits.length) {{
+      tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nenhum commit encontrado neste diretório.</td></tr>';
+      return;
+    }}
+    tbody.innerHTML = d.commits.map(c =>
+      '<tr><td><code class="commit-sha">' + escHtml(c.hash) + '</code></td>' +
+      '<td>' + escHtml(c.msg) + '</td>' +
+      '<td class="r num">' + escHtml(c.date) + '</td></tr>'
+    ).join('');
+  }} catch(e) {{
+    tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Git indisponível neste projeto.</td></tr>';
+  }}
 }}
 
-function animCount(el, val) {{
-  let cur=0; const steps=30, inc=val/steps;
-  const fmt=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);
-  const iv=setInterval(()=>{{ cur=Math.min(cur+inc,val); el.innerText=fmt(Math.round(cur)); if(cur>=val)clearInterval(iv); }},18);
-}}
-function calcularStats(txt) {{
-  let l=0,n=0,e=0;
-  for(const c of txt){{
-    if(/[a-zA-Z\u00C0-\u00FA]/.test(c))l++;
-    else if(/[0-9]/.test(c))n++;
-    else if(c.trim()!=='')e++;
-  }}
-  animCount(document.getElementById('stat-letras'),l);
-  animCount(document.getElementById('stat-numeros'),n);
-  animCount(document.getElementById('stat-especiais'),e);
-  animCount(document.getElementById('stat-total'),l+n+e);
-}}
+// ── DIAGRAMA MERMAID (NEUTRO + 1 ACENTO, SEM EMOJI) ─────
+function diagZoom(factor) {{ if (panZoomInst) panZoomInst.zoomBy(factor); }}
+function diagReset() {{ if (panZoomInst) {{ panZoomInst.fit(); panZoomInst.center(); }} }}
 
 async function gerarDiagrama() {{
-  const c=document.getElementById('mermaid-content');
-  c.innerHTML='<p style="color:var(--dim);text-align:center;padding:36px;">Gerando diagrama...</p>';
+  const c = document.getElementById('mermaid-content');
+  c.innerHTML = '<p class="panel-meta">Montando diagrama...</p>';
+  panZoomInst = null;
   try {{
-    const lines=rawResumo.split('\\n');
-    const folders=[{{id:'Root',name:'📁 '+projetoAtivo,parentId:null,fc:0}}];
-    const lf={{0:0}}; const MAX=3;
-    for(const line of lines) {{
-      const cl=line.replace(/\\r/g,'');
-      const m=cl.match(/^(\\s*)- (.+)$/);
-      if(!m) continue;
-      const lvl=Math.floor(m[1].length/4)+1, name=m[2].trim();
-      if(lvl>MAX) continue;
-      const pi=lf[lvl-1]!==undefined?lf[lvl-1]:0;
-      if(name.endsWith('/')) {{
-        const id='F'+folders.length+name.replace(/[^a-zA-Z0-9]/g,'');
-        folders.push({{id,name:'📁 '+name,parentId:folders[pi].id,fc:0}});
-        lf[lvl]=folders.length-1;
-      }} else {{ folders[pi].fc+=1; }}
+    const lines = rawResumo.split('\\n');
+    const folders = [{{ id: 'Root', name: projetoAtivo, parentId: null, fc: 0 }}];
+    const lf = {{ 0: 0 }};
+    const MAX = 3;
+    for (const line of lines) {{
+      const cl = line.replace(/\\r/g, '');
+      const m = cl.match(/^(\\s*)- (.+)$/);
+      if (!m) continue;
+      const lvl = Math.floor(m[1].length / 4) + 1;
+      const name = m[2].trim();
+      if (lvl > MAX) continue;
+      const pi = lf[lvl - 1] !== undefined ? lf[lvl - 1] : 0;
+      if (name.endsWith('/')) {{
+        const id = 'F' + folders.length + name.replace(/[^a-zA-Z0-9]/g, '');
+        folders.push({{ id, name, parentId: folders[pi].id, fc: 0 }});
+        lf[lvl] = folders.length - 1;
+      }} else {{
+        folders[pi].fc += 1;
+      }}
     }}
-    let g='graph LR\\n';
-    mermaid.initialize({{startOnLoad:false, theme: isDark ? 'dark' : 'default', themeVariables: {{ primaryColor: '#6366f1', primaryTextColor: isDark ? '#f3f4f6' : '#0f172a', primaryBorderColor: '#4f46e5', lineColor: '#818cf8' }}}});
-    for(const f of folders) {{ const lbl=f.name.replace(/"/g,"'")+(f.fc>0?' ('+f.fc+' arqs)':''); g+='    '+f.id+'["'+lbl+'"]\\n'; }}
-    for(const f of folders) {{ if(f.parentId) g+='    '+f.parentId+' --> '+f.id+'\\n'; }}
-    const {{svg}}=await mermaid.render('mg'+Date.now(),g);
-    c.innerHTML=svg;
+    const cs = getComputedStyle(document.documentElement);
+    const surf = cs.getPropertyValue('--surface').trim();
+    const txt = cs.getPropertyValue('--text').trim();
+    const ctrl = cs.getPropertyValue('--control').trim();
+    const acc = cs.getPropertyValue('--accent').trim();
+
+    mermaid.initialize({{
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {{
+        primaryColor: surf,
+        primaryTextColor: txt,
+        primaryBorderColor: ctrl,
+        lineColor: acc,
+        fontFamily: 'Public Sans, system-ui, sans-serif',
+        fontSize: '13px'
+      }}
+    }});
+
+    let g = 'graph LR\\n';
+    for (const f of folders) {{
+      const lbl = f.name.replace(/"/g, "'") + (f.fc > 0 ? ' (' + f.fc + ')' : '');
+      g += '    ' + f.id + '["' + lbl + '"]\\n';
+    }}
+    for (const f of folders) {{
+      if (f.parentId) g += '    ' + f.parentId + ' --> ' + f.id + '\\n';
+    }}
+    const {{ svg }} = await mermaid.render('mg' + Date.now(), g);
+    c.innerHTML = svg;
     const svgEl = c.querySelector('svg');
-    if(svgEl) {{
-      svgEl.style.width='100%'; svgEl.style.height='500px'; svgEl.style.maxWidth='none';
+    if (svgEl) {{
+      svgEl.style.width = '100%';
+      svgEl.style.height = '480px';
+      svgEl.style.maxWidth = 'none';
       if (window.svgPanZoom) {{
-        window.svgPanZoom(svgEl, {{ zoomEnabled:true, controlIconsEnabled:true, fit:true, center:true, minZoom:0.1 }});
+        panZoomInst = window.svgPanZoom(svgEl, {{
+          zoomEnabled: true,
+          controlIconsEnabled: false,
+          fit: true,
+          center: true,
+          minZoom: 0.2
+        }});
       }}
     }}
   }} catch(err) {{
-    c.innerHTML='<div style="color:var(--err);text-align:center;padding:28px;"><p>⚠️ Diagrama indisponível para este projeto</p><p style="opacity:.5;font-size:.75rem;margin-top:7px;">Use a aba Texto ou Histórico Git</p></div>';
+    c.innerHTML = '<div style="text-align:center;padding:28px;"><p>Diagrama indisponível para este projeto.</p><p class="panel-meta" style="margin-top:6px;">Consulte a aba Resumo ou Histórico Git.</p></div>';
   }}
 }}
 
-async function rodarCrawler() {{
-  const btn=document.getElementById('btn-craw'),sp=document.getElementById('spin-craw');
-  btn.disabled=true; sp.style.display='inline-block';
+// ── GRÁFICO SVG LIMPO (1 HUE + NEUTRO, ZERO RAINBOW) ────
+async function gerarGrafico() {{
+  const stage = document.getElementById('chart-stage');
+  const summary = document.getElementById('chart-summary');
   try {{
-    const d=await (await fetch('/api/run-crawler?nome='+encodeURIComponent(projetoAtivo))).json();
-    showToast(d.message, 'success'); carregarProjeto(projetoAtivo);
-  }} catch(e){{ showToast('Erro ao sincronizar.', 'error'); }}
-  finally {{ btn.disabled=false; sp.style.display='none'; }}
+    const d = await (await fetch('/api/logs-stats?nome=' + encodeURIComponent(projetoAtivo))).json();
+    const dates = d.dates || [];
+    if (!dates.length) {{
+      summary.textContent = '0 sessões registradas';
+      stage.innerHTML = '<div class="chart-empty">Nenhuma sessão salva neste projeto. Clique em Salvar sessão para registrar o histórico diário.</div>';
+      return;
+    }}
+    const sesH = (d.sessao || []).map(v => +(v / 3600).toFixed(2));
+    const codH = (d.codigo || []).map(v => +(v / 3600).toFixed(2));
+    const totalCod = codH.reduce((a, b) => a + b, 0);
+    summary.textContent = dates.length + (dates.length === 1 ? ' dia registrado · ' : ' dias registrados · ') + totalCod.toFixed(1) + ' h codando';
+
+    const maxVal = Math.max(1, ...sesH, ...codH);
+    const step = maxVal <= 2 ? 0.5 : maxVal <= 4 ? 1 : Math.ceil(maxVal / 4);
+    const topTick = Math.ceil(maxVal / step) * step;
+    const ticks = [];
+    for (let v = 0; v <= topTick + 0.001; v += step) ticks.push(+v.toFixed(1));
+
+    const W = 720, H = 260, padL = 42, padR = 16, padT = 16, padB = 30;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const cs = getComputedStyle(document.documentElement);
+    const gridCol = cs.getPropertyValue('--border').trim();
+    const mutedCol = cs.getPropertyValue('--muted').trim();
+    const c1 = cs.getPropertyValue('--chart-1').trim();
+    const c2 = cs.getPropertyValue('--chart-2').trim();
+
+    let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="260" role="img" aria-label="Horas de sessão e tempo codando por dia">';
+    ticks.forEach(t => {{
+      const y = padT + plotH - (t / topTick) * plotH;
+      out += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + gridCol + '" stroke-width="1"/>';
+      out += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11">' + t + 'h</text>';
+    }});
+
+    const slotW = plotW / dates.length;
+    const barW = Math.min(24, Math.max(8, (slotW - 14) / 2));
+    dates.forEach((dt, i) => {{
+      const cx = padL + i * slotW + slotW / 2;
+      const hSes = (sesH[i] / topTick) * plotH;
+      const hCod = (codH[i] / topTick) * plotH;
+      const ySes = padT + plotH - hSes;
+      const yCod = padT + plotH - hCod;
+      out += '<rect x="' + (cx - barW - 2).toFixed(1) + '" y="' + ySes.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hSes.toFixed(1) + '" fill="' + c2 + '"><title>' + dt + ' · Sessão: ' + sesH[i] + ' h</title></rect>';
+      out += '<rect x="' + (cx + 2).toFixed(1) + '" y="' + yCod.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hCod.toFixed(1) + '" fill="' + c1 + '"><title>' + dt + ' · Codando: ' + codH[i] + ' h</title></rect>';
+      const shortDt = dt.slice(5);
+      out += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + mutedCol + '" font-size="11">' + escHtml(shortDt) + '</text>';
+    }});
+    out += '</svg>';
+    stage.innerHTML = out;
+  }} catch(e) {{
+    stage.innerHTML = '<div class="chart-empty">Não foi possível carregar os registros de sessão.</div>';
+  }}
+}}
+
+// ── SINCRONIZAR / BUSCAR / SALVAR ───────────────────────
+async function rodarCrawler() {{
+  const btn = document.getElementById('btn-craw');
+  const sp = document.getElementById('spin-craw');
+  btn.disabled = true; sp.classList.add('on');
+  try {{
+    const d = await (await fetch('/api/run-crawler?nome=' + encodeURIComponent(projetoAtivo))).json();
+    showToast(d.message, 'success');
+    await carregarProjeto(projetoAtivo);
+  }} catch(e) {{
+    showToast('Erro ao sincronizar projeto.', 'error');
+  }} finally {{
+    btn.disabled = false; sp.classList.remove('on');
+  }}
 }}
 
 async function buscarConteudo() {{
-  const t=document.getElementById('search-input').value;
-  if(!t){{ carregarProjeto(projetoAtivo); return; }}
-  const d=await (await fetch('/api/search?projeto='+encodeURIComponent(projetoAtivo)+'&q='+encodeURIComponent(t))).json();
-  if(d.resultados){{ document.getElementById('resumo-content').innerText=d.resultados; switchView('text'); }}
-  else showToast('Nenhum resultado.', 'error');
+  const t = document.getElementById('search-input').value.trim();
+  if (!t) {{ limparBusca(); return; }}
+  try {{
+    const d = await (await fetch('/api/search?projeto=' + encodeURIComponent(projetoAtivo) + '&q=' + encodeURIComponent(t))).json();
+    if (d.resultados) {{
+      document.getElementById('resumo-content').textContent = d.resultados;
+      document.getElementById('search-banner-txt').textContent = 'Filtro ativo: "' + t + '"';
+      document.getElementById('search-banner').classList.add('on');
+      switchView('text');
+    }} else {{
+      showToast('Nenhum resultado encontrado.', 'error');
+    }}
+  }} catch(e) {{
+    showToast('Erro ao buscar no contexto.', 'error');
+  }}
+}}
+
+function limparBusca() {{
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-banner').classList.remove('on');
+  document.getElementById('resumo-content').textContent = rawResumo;
 }}
 
 async function salvarSessao() {{
-  const el=Math.floor((Date.now()-startSession)/1000);
-  const d=await (await fetch('/api/save-session?nome='+encodeURIComponent(projetoAtivo)+'&sessao='+el+'&codigo='+sCodando)).json();
-  showToast(d.message, 'success');
+  const el = Math.floor((Date.now() - startSession) / 1000);
+  try {{
+    const d = await (await fetch('/api/save-session?nome=' + encodeURIComponent(projetoAtivo) + '&sessao=' + el + '&codigo=' + sCodando)).json();
+    showToast(d.message, 'success');
+    if (document.getElementById('tab-chart').getAttribute('aria-selected') === 'true') gerarGrafico();
+  }} catch(e) {{
+    showToast('Erro ao salvar sessão.', 'error');
+  }}
 }}
 
-setInterval(async()=>{{
+// ── POLLING GIT 15s ─────────────────────────────────────
+setInterval(async () => {{
+  if (!projetoAtivo) return;
   try {{
-    const g=await (await fetch('/api/status?projeto='+encodeURIComponent(projetoAtivo))).json();
-    document.getElementById('git-stat').innerText=g.git;
+    const g = await (await fetch('/api/status?projeto=' + encodeURIComponent(projetoAtivo))).json();
+    document.getElementById('git-stat').textContent = g.git || 'Git não detectado.';
     atualizarBadgeGit(g.git);
-  }} catch(e){{}}
-}},15000);
+  }} catch(e) {{}}
+}}, 15000);
 
-window.addEventListener('scroll', () => {{
-  const hdr = document.querySelector('header');
-  if (hdr) hdr.classList.toggle('scrolled', window.scrollY > 15);
-}});
-
-window.onload=()=>carregarProjeto(document.getElementById('proj-sel').value);
+window.onload = () => {{
+  const sel = document.getElementById('proj-sel');
+  if (sel && sel.value) carregarProjeto(sel.value);
+}};
 </script>
 </body></html>"""
         self.wfile.write(page_html.encode("utf-8"))
@@ -748,9 +2275,9 @@ window.onload=()=>carregarProjeto(document.getElementById('proj-sel').value);
         caminho = resolve_project_path(nome)
         try:
             subprocess.check_call([sys.executable, "-m", "stits_agent.crawler", str(caminho)])
-            msg = "✅ Sincronização concluída com sucesso!"
+            msg = "Sincronização concluída."
         except Exception as e:
-            msg = f"❌ Erro: {e}"
+            msg = f"Erro ao sincronizar: {e}"
         self._send_json({"message": msg})
 
     def handle_search(self, nome: str | None, termo: str) -> None:
@@ -822,9 +2349,9 @@ window.onload=()=>carregarProjeto(document.getElementById('proj-sel').value);
                 historico = json.loads(log_path.read_text(encoding="utf-8"))
             historico.append(registro)
             log_path.write_text(json.dumps(historico, ensure_ascii=False, indent=2), encoding="utf-8")
-            msg = f"✅ Sessão salva! Sessão: {registro['sessao_fmt']} | Codando: {registro['codigo_fmt']}"
+            msg = f"Sessão salva ({registro['sessao_fmt']} total · {registro['codigo_fmt']} codando)."
         except Exception as e:
-            msg = f"❌ Erro ao salvar: {e}"
+            msg = f"Erro ao salvar: {e}"
         self._send_json({"message": msg})
 
     @staticmethod
@@ -847,9 +2374,9 @@ window.onload=()=>carregarProjeto(document.getElementById('proj-sel').value);
             data = json.loads(post_data.decode("utf-8"))
             prefs_path.parent.mkdir(parents=True, exist_ok=True)
             prefs_path.write_text(json.dumps(data, indent=4, ensure_ascii=False), encoding="utf-8")
-            msg = f"✅ Preferências salvas em {prefs_path}"
+            msg = f"Preferências atualizadas."
         except Exception as e:
-            msg = f"❌ Erro ao salvar: {e}"
+            msg = f"Erro ao salvar: {e}"
         self._send_json({"message": msg})
 
     def handle_logs_stats(self, nome: str | None) -> None:
@@ -883,7 +2410,7 @@ window.onload=()=>carregarProjeto(document.getElementById('proj-sel').value);
 
             if not genai_client:
                 msg = (
-                    "⚠️ Chave do Gemini não configurada. Defina GEMINI_API_KEY no arquivo .env "
+                    "Chave do Gemini não configurada. Defina GEMINI_API_KEY no arquivo .env "
                     "e certifique-se de ter o pacote google-genai instalado."
                 )
             else:
@@ -914,7 +2441,7 @@ window.onload=()=>carregarProjeto(document.getElementById('proj-sel').value);
                 msg = response.text or "(Sem resposta do modelo)"
         except Exception as e:
             traceback.print_exc()
-            msg = f"❌ Erro interno no Chat: {e}"
+            msg = f"Erro interno no chat: {e}"
 
         self._send_json({"resposta": msg})
 

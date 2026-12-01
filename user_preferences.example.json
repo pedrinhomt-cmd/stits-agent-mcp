@@ -1,0 +1,6 @@
+{
+    "idioma_explicacoes": "Português do Brasil",
+    "estilo_codigo": "Clean code, funções pequenas e tipagem explícita",
+    "padrao_ui": "Design responsivo mobile-first sem alerts nativos do navegador",
+    "convencao_commits": "Conventional Commits (feat, fix, chore, docs)"
+}

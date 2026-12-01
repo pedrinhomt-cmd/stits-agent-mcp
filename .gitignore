@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Secrets & local state
+.env
+.env.*
+!.env.example
+user_preferences.json
+SITUATION_SNAPSHOT*.md
+stits_logs/
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

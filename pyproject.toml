@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stits-agent"
+version = "1.0.0"
+description = "Local MCP memory server, project crawler, Git auto-sync hooks, and web dashboard for multi-project AI development."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "StitsAgent Contributors" }
+]
+keywords = ["mcp", "fastmcp", "ai-agent", "developer-tools", "dashboard", "gemini", "memory"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "mcp>=1.0.0",
+    "rich>=13.0.0",
+    "pathspec>=0.12.0",
+    "python-dotenv>=1.0.0",
+    "google-genai>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/pedrinhomt-cmd/stits-agent-mcp"
+Repository = "https://github.com/pedrinhomt-cmd/stits-agent-mcp"
+Issues = "https://github.com/pedrinhomt-cmd/stits-agent-mcp/issues"
+
+[project.scripts]
+stits-mcp = "stits_agent.mcp_server:main"
+stits-dashboard = "stits_agent.dashboard:main"
+stits-crawler = "stits_agent.crawler:main"
+stits-bump = "stits_agent.version_tool:main"
+stits-init = "stits_agent.init_project:main"
+stits-sync-all = "stits_agent.hooks:sync_all_main"
+stits-install-hooks = "stits_agent.hooks:install_hooks_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

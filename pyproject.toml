@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stits-agent"
-version = "1.0.1"
+version = "1.0.2"
 description = "Local MCP memory server, project crawler, Git auto-sync hooks, and web dashboard for multi-project AI development."
 readme = "README.md"
 license = { text = "MIT" }

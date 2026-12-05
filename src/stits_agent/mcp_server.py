@@ -148,7 +148,14 @@ def executar_crawler() -> str:
     """Executa o crawler no diretório atual para atualizar o RESUMO_PROJETO.md."""
     cwd = os.getcwd()
     try:
-        subprocess.check_call([sys.executable, "-m", "stits_agent.crawler", cwd])
+        resultado = subprocess.run(
+            [sys.executable, "-m", "stits_agent.crawler", cwd],
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+        )
+        if resultado.returncode != 0:
+            return f"Erro ao executar o crawler: {(resultado.stderr or resultado.stdout).strip()}"
         return f"Crawler executado com sucesso em {cwd}. O resumo foi atualizado."
     except Exception as e:
         return f"Erro ao executar o crawler: {e}"

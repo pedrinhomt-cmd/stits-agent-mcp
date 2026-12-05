@@ -109,6 +109,26 @@ Add `stits-mcp` to your IDE / MCP client configuration (Cursor, Claude Desktop, 
 | Tool | `memorizar_preferencia` | Saves a new personal rule or preference |
 | Tool | `promover_versao` | Bumps version across web/mobile project files |
 
+## Persistent Memory (`RESUMO_PROJETO.md`)
+
+The project summary is split in two zones:
+
+- **Generated zone** — everything above the marker: directory tree, guide highlights, utility scripts and `TODO`s. Rewritten by the crawler on every run.
+- **Durable zone** — everything below `<!-- STITS:MEMORIA -->`: decisions saved with `atualizar_memoria`. The crawler and the Git hooks **never** discard it.
+
+```markdown
+# RESUMO DO PROJETO - my-project (Contexto StitsAgent)
+
+## 📂 Estrutura de Arquivos
+...
+
+<!-- STITS:MEMORIA -->
+### Memória (2026-12-05)
+2026-12-05 — ROI fixed at 60% center; same crop in training and inference.
+```
+
+Keep entries short and dated. Never write secrets, tokens or personal data.
+
 ---
 
 ## CLI Commands

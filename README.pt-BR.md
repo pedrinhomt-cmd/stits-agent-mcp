@@ -110,6 +110,26 @@ Adicione o servidor MCP nas configurações da sua IDE (Antigravity, Cursor, Cla
 | Tool | `memorizar_preferencia` | Salva uma nova regra pessoal de código |
 | Tool | `promover_versao` | Atualiza versão em projetos web e mobile |
 
+## Memória Persistente (`RESUMO_PROJETO.md`)
+
+O resumo do projeto é dividido em duas zonas:
+
+- **Zona gerada** — tudo acima do marcador: árvore de arquivos, destaques dos guias, scripts utilitários e `TODO`s. É reescrita pelo crawler a cada execução.
+- **Zona durável** — tudo abaixo de `<!-- STITS:MEMORIA -->`: decisões salvas com `atualizar_memoria`. O crawler e os hooks de Git **nunca** a descartam.
+
+```markdown
+# RESUMO DO PROJETO - meu-projeto (Contexto StitsAgent)
+
+## 📂 Estrutura de Arquivos
+...
+
+<!-- STITS:MEMORIA -->
+### Memória (2026-12-05)
+2026-12-05 — ROI fixado em 60% central; mesmo recorte no treino e na inferência.
+```
+
+Mantenha as entradas curtas e datadas. Nunca grave segredos, tokens ou dados pessoais.
+
 ---
 
 ## Comandos CLI

@@ -25,6 +25,22 @@ DEFAULT_IGNORE_DIRS = {
     "coverage",
 }
 
+# Tudo depois deste marcador é memória durável e o crawler preserva.
+MEMORIA_MARKER = "<!-- STITS:MEMORIA -->"
+
+
+def ler_memoria_existente(output_path: Path) -> str:
+    """Retorna o bloco de memória já gravado, se existir."""
+    try:
+        if not output_path.exists():
+            return ""
+        texto = output_path.read_text(encoding="utf-8", errors="ignore")
+        if MEMORIA_MARKER in texto:
+            return texto.split(MEMORIA_MARKER, 1)[1]
+    except OSError:
+        pass
+    return ""
+
 GUIDE_CANDIDATES = (
     "README.md",
     "TECHNICAL_GUIDE.md",
@@ -159,8 +175,12 @@ def mapear_projeto(diretorio_raiz: str | Path = ".") -> Path:
         resumo.extend(todos_unicos)
 
     output_path = root_path / RESUMO_FILE_NAME
+    memoria = ler_memoria_existente(output_path)
+
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(resumo) + "\n")
+        if memoria.strip():
+            f.write("\n" + MEMORIA_MARKER + "\n" + memoria.strip() + "\n")
 
     print(f"{RESUMO_FILE_NAME} em '{root_path}' gerado com sucesso!")
     return output_path

@@ -5,21 +5,24 @@ from __future__ import annotations
 import argparse
 import os
 import stat
+import sys
 from pathlib import Path
 
 from .config import RESUMO_FILE_NAME, get_workspace_dirs
 from .crawler import mapear_projeto
 
+# Interpretador que instalou o pacote (o venv), para o hook não depender do PATH.
+PYTHON = sys.executable.replace("\\", "/")
+
 PRE_COMMIT_HOOK = f"""#!/bin/sh
-echo "[StitsAgent] Updating project memory ({RESUMO_FILE_NAME})..."
-python -m stits_agent.crawler . >/dev/null 2>&1 || python3 -m stits_agent.crawler . >/dev/null 2>&1
+"{PYTHON}" -m stits_agent.crawler . >/dev/null 2>&1 || python -m stits_agent.crawler . >/dev/null 2>&1
 if [ -f "{RESUMO_FILE_NAME}" ]; then
     git add "{RESUMO_FILE_NAME}"
 fi
 """
 
 POST_COMMIT_HOOK = f"""#!/bin/sh
-python -m stits_agent.crawler . >/dev/null 2>&1 || python3 -m stits_agent.crawler . >/dev/null 2>&1
+"{PYTHON}" -m stits_agent.crawler . >/dev/null 2>&1 || python -m stits_agent.crawler . >/dev/null 2>&1
 """
 
 

@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
@@ -104,10 +105,16 @@ def atualizar_memoria(conteudo: str) -> str:
     """Adiciona notas e decisões arquiteturais ao arquivo de resumo do projeto atual."""
     cwd = Path.cwd()
     path = cwd / RESUMO_FILE_NAME
-    modo = "a" if path.exists() else "w"
-    with open(path, modo, encoding="utf-8") as f:
-        f.write(f"\n\n### Atualização de Memória ({cwd.name})\n")
-        f.write(conteudo)
+
+    if not path.exists():
+        path.write_text(f"# RESUMO DO PROJETO - {cwd.name}\n", encoding="utf-8")
+
+    texto = path.read_text(encoding="utf-8")
+    with open(path, "a", encoding="utf-8") as f:
+        if "<!-- STITS:MEMORIA -->" not in texto:
+            f.write("\n\n<!-- STITS:MEMORIA -->\n")
+        f.write(f"\n### Memória ({datetime.now():%Y-%m-%d})\n{conteudo}\n")
+
     console.log(f"[bold green]Memória em {path} atualizada![/bold green]")
     return "Memória do projeto atualizada com sucesso!"
 
